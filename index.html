@@ -2,54 +2,188 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <title>CTBTO IMS Globus</title>
+  <title>CTBTO IMS 3D-Globus</title>
   <style>
     body { margin: 0; background: #000814; overflow: hidden; font-family: Arial, sans-serif; color: #fff; }
-    #legend {
-      position: absolute; bottom: 16px; left: 16px; background: rgba(10, 15, 30, 0.88);
-      padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); font-size: 13px;
+    #panel {
+      position: absolute; bottom: 16px; left: 16px; background: rgba(10, 15, 30, 0.9);
+      padding: 12px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22);
+      font-size: 13px; min-width: 210px; z-index: 10;
     }
-    .item { display: flex; align-items: center; margin: 4px 0; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; display: inline-block; }
+    #panel h3 { margin: 0 0 8px 0; font-size: 14px; }
+    .filter-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+      color: #fff; padding: 5px 8px; margin: 4px 0; border-radius: 5px; cursor: pointer; font-size: 12px;
+    }
+    .filter-btn.off { opacity: 0.4; }
+    .left-group { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    #search {
+      width: 100%; box-sizing: border-box; margin-top: 8px; padding: 6px 8px;
+      border-radius: 5px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.5); color: #fff; font-size: 12px;
+    }
+    #count { margin-top: 8px; font-size: 11px; color: #b8c4d9; }
   </style>
   <script src="https://unpkg.com/globe.gl"></script>
 </head>
 <body>
   <div id="globeViz"></div>
-  <div id="legend">
-    <strong>CTBTO – IMS</strong>
-    <div class="item"><span class="dot" style="background:#ff4d4d;"></span>Seismisch</div>
-    <div class="item"><span class="dot" style="background:#00d4ff;"></span>Hydroakustisch</div>
-    <div class="item"><span class="dot" style="background:#ffd166;"></span>Infraschall</div>
-    <div class="item"><span class="dot" style="background:#06d6a0;"></span>Radionuklid</div>
+
+  <div id="panel">
+    <h3>CTBTO – IMS Stationen</h3>
+    <button class="filter-btn" data-type="Seismisch" onclick="toggleType('Seismisch', this)">
+      <span class="left-group"><span class="dot" style="background:#ff4d4d;"></span>Seismisch</span>
+      <span id="c-Seismisch">0</span>
+    </button>
+    <button class="filter-btn" data-type="Hydroakustisch" onclick="toggleType('Hydroakustisch', this)">
+      <span class="left-group"><span class="dot" style="background:#00d4ff;"></span>Hydroakustisch</span>
+      <span id="c-Hydroakustisch">0</span>
+    </button>
+    <button class="filter-btn" data-type="Infraschall" onclick="toggleType('Infraschall', this)">
+      <span class="left-group"><span class="dot" style="background:#ffd166;"></span>Infraschall</span>
+      <span id="c-Infraschall">0</span>
+    </button>
+    <button class="filter-btn" data-type="Radionuklid" onclick="toggleType('Radionuklid', this)">
+      <span class="left-group"><span class="dot" style="background:#06d6a0;"></span>Radionuklid</span>
+      <span id="c-Radionuklid">0</span>
+    </button>
+    <input id="search" type="text" placeholder="Station oder Code suchen..." oninput="updateGlobe()" />
+    <div id="count"></div>
   </div>
+
   <script>
     const stations = [
-      { code: "PS19", name: "GERES (Freyung, DE)", type: "Seismisch", lat: 48.845, lng: 13.701, color: "#ff4d4d" },
-      { code: "PS27", name: "NOA (Hamar, NO)", type: "Seismisch", lat: 60.735, lng: 11.541, color: "#ff4d4d" },
-      { code: "HA01", name: "Cape Leeuwin (AU)", type: "Hydroakustisch", lat: -34.893, lng: 114.154, color: "#00d4ff" },
-      { code: "HA08", name: "Diego Garcia", type: "Hydroakustisch", lat: -7.300, lng: 72.400, color: "#00d4ff" },
-      { code: "IS26", name: "Freyung (DE)", type: "Infraschall", lat: 48.846, lng: 13.702, color: "#ffd166" },
-      { code: "IS53", name: "Fairbanks (US)", type: "Infraschall", lat: 64.875, lng: -147.861, color: "#ffd166" },
-      { code: "RN33", name: "Schauinsland (DE)", type: "Radionuklid", lat: 47.913, lng: 7.908, color: "#06d6a0" },
-      { code: "RN38", name: "Takasaki (JP)", type: "Radionuklid", lat: 36.304, lng: 139.077, color: "#06d6a0" }
+      // SEISMISCH (Rot)
+      { code: "PS19", name: "GERES (Freyung, Deutschland)", type: "Seismisch", lat: 48.845, lng: 13.701 },
+      { code: "PS27", name: "NOA (Hamar, Norwegen)", type: "Seismisch", lat: 60.735, lng: 11.541 },
+      { code: "PS28", name: "ARCES (Karasjok, Norwegen)", type: "Seismisch", lat: 69.535, lng: 25.506 },
+      { code: "PS17", name: "FINES (Lahti, Finnland)", type: "Seismisch", lat: 61.444, lng: 26.077 },
+      { code: "PS40", name: "HFS (Hagfors, Schweden)", type: "Seismisch", lat: 60.134, lng: 13.696 },
+      { code: "PS44", name: "EKA (Eskdalemuir, Großbritannien)", type: "Seismisch", lat: 55.333, lng: -3.159 },
+      { code: "PS39", name: "ESDC (Sonseca, Spanien)", type: "Seismisch", lat: 39.676, lng: -3.962 },
+      { code: "PS33", name: "ZALV (Zalesovo, Russland)", type: "Seismisch", lat: 53.948, lng: 84.819 },
+      { code: "PS23", name: "MKAR (Makanchi, Kasachstan)", type: "Seismisch", lat: 46.794, lng: 82.290 },
+      { code: "PS12", name: "HILR (Hailar, China)", type: "Seismisch", lat: 49.267, lng: 119.742 },
+      { code: "PS13", name: "LZH (Lanzhou, China)", type: "Seismisch", lat: 36.087, lng: 103.844 },
+      { code: "PS22", name: "MJAR (Matsushiro, Japan)", type: "Seismisch", lat: 36.542, lng: 138.209 },
+      { code: "PS31", name: "KSRS (Wonju, Südkorea)", type: "Seismisch", lat: 37.442, lng: 127.921 },
+      { code: "PS02", name: "ASAR (Alice Springs, Australien)", type: "Seismisch", lat: -23.665, lng: 133.905 },
+      { code: "PS03", name: "WRA (Warramunga, Australien)", type: "Seismisch", lat: -19.943, lng: 134.339 },
+      { code: "PS45", name: "PDAR (Pinedale, USA)", type: "Seismisch", lat: 42.767, lng: -109.558 },
+      { code: "PS46", name: "TXAR (Lajitas, USA)", type: "Seismisch", lat: 29.334, lng: -103.667 },
+      { code: "PS48", name: "ILAR (Eielson, Alaska, USA)", type: "Seismisch", lat: 64.771, lng: -146.886 },
+      { code: "PS09", name: "YKA (Yellowknife, Kanada)", type: "Seismisch", lat: 62.493, lng: -114.605 },
+      { code: "PS06", name: "BDFB (Brasília, Brasilien)", type: "Seismisch", lat: -15.642, lng: -48.015 },
+      { code: "PS04", name: "LPAZ (La Paz, Bolivien)", type: "Seismisch", lat: -16.288, lng: -68.131 },
+      { code: "PS38", name: "BOSA (Boshof, Südafrika)", type: "Seismisch", lat: -28.614, lng: 25.255 },
+      { code: "PS24", name: "KMBO (Kilimambogo, Kenia)", type: "Seismisch", lat: -1.127, lng: 37.252 },
+      { code: "PS49", name: "VNDA (Vanda, Antarktis)", type: "Seismisch", lat: -77.514, lng: 161.846 },
+
+      // HYDROAKUSTISCH (Blau - Alle 11 Stationen!)
+      { code: "HA01", name: "Cape Leeuwin (Australien)", type: "Hydroakustisch", lat: -34.893, lng: 114.154 },
+      { code: "HA02", name: "Queen Charlotte Islands (Kanada)", type: "Hydroakustisch", lat: 53.254, lng: -132.541 },
+      { code: "HA03", name: "Juan Fernández (Chile)", type: "Hydroakustisch", lat: -33.658, lng: -78.847 },
+      { code: "HA04", name: "Crozet-Inseln (Frankreich)", type: "Hydroakustisch", lat: -46.433, lng: 51.858 },
+      { code: "HA05", name: "Guadeloupe (Frankreich)", type: "Hydroakustisch", lat: 16.264, lng: -61.253 },
+      { code: "HA06", name: "Socorro-Insel (Mexiko)", type: "Hydroakustisch", lat: 18.731, lng: -110.953 },
+      { code: "HA07", name: "Flores (Azoren, Portugal)", type: "Hydroakustisch", lat: 39.452, lng: -31.134 },
+      { code: "HA08", name: "Diego Garcia (Chagos-Archipel)", type: "Hydroakustisch", lat: -7.300, lng: 72.400 },
+      { code: "HA09", name: "Tristan da Cunha (Großbritannien)", type: "Hydroakustisch", lat: -37.067, lng: -12.317 },
+      { code: "HA10", name: "Ascension Island (Großbritannien)", type: "Hydroakustisch", lat: -7.946, lng: -14.371 },
+      { code: "HA11", name: "Wake Island (USA)", type: "Hydroakustisch", lat: 19.283, lng: 166.650 },
+
+      // INFRASCHALL (Gelb)
+      { code: "IS26", name: "Freyung (Deutschland)", type: "Infraschall", lat: 48.846, lng: 13.702 },
+      { code: "IS37", name: "Bardufoss (Norwegen)", type: "Infraschall", lat: 69.074, lng: 18.608 },
+      { code: "IS18", name: "Qaanaaq (Grönland)", type: "Infraschall", lat: 77.476, lng: -69.286 },
+      { code: "IS53", name: "Fairbanks (Alaska, USA)", type: "Infraschall", lat: 64.875, lng: -147.861 },
+      { code: "IS57", name: "Piñon Flat (Kalifornien, USA)", type: "Infraschall", lat: 33.606, lng: -116.453 },
+      { code: "IS59", name: "Kona (Hawaii, USA)", type: "Infraschall", lat: 19.592, lng: -155.894 },
+      { code: "IS10", name: "Lac du Bonnet (Kanada)", type: "Infraschall", lat: 50.201, lng: -95.875 },
+      { code: "IS09", name: "Brasília (Brasilien)", type: "Infraschall", lat: -15.638, lng: -48.019 },
+      { code: "IS02", name: "Ushuaia (Argentinien)", type: "Infraschall", lat: -54.584, lng: -67.311 },
+      { code: "IS32", name: "Nairobi (Kenia)", type: "Infraschall", lat: -1.242, lng: 36.828 },
+      { code: "IS47", name: "Prieska (Südafrika)", type: "Infraschall", lat: -29.669, lng: 22.748 },
+      { code: "IS31", name: "Aktyubinsk (Kasachstan)", type: "Infraschall", lat: 50.354, lng: 57.235 },
+      { code: "IS30", name: "Isumi (Japan)", type: "Infraschall", lat: 35.306, lng: 140.314 },
+      { code: "IS07", name: "Warramunga (Australien)", type: "Infraschall", lat: -19.927, lng: 134.333 },
+      { code: "IS55", name: "Windless Bight (Antarktis)", type: "Infraschall", lat: -77.721, lng: 167.653 },
+
+      // RADIONUKLID (Grün)
+      { code: "RN33", name: "Schauinsland (Freiburg, Deutschland)", type: "Radionuklid", lat: 47.913, lng: 7.908 },
+      { code: "RN63", name: "Stockholm (Schweden)", type: "Radionuklid", lat: 59.406, lng: 17.951 },
+      { code: "RN51", name: "Spitzbergen / Ny-Ålesund (Norwegen)", type: "Radionuklid", lat: 78.923, lng: 11.923 },
+      { code: "RN38", name: "Takasaki (Japan)", type: "Radionuklid", lat: 36.304, lng: 139.077 },
+      { code: "RN37", name: "Okinawa (Japan)", type: "Radionuklid", lat: 26.502, lng: 127.904 },
+      { code: "RN20", name: "Peking (China)", type: "Radionuklid", lat: 39.904, lng: 116.407 },
+      { code: "RN45", name: "Ulaanbaatar (Mongolei)", type: "Radionuklid", lat: 47.886, lng: 106.906 },
+      { code: "RN04", name: "Melbourne (Australien)", type: "Radionuklid", lat: -37.729, lng: 145.104 },
+      { code: "RN09", name: "Darwin (Australien)", type: "Radionuklid", lat: -12.425, lng: 130.892 },
+      { code: "RN71", name: "Sand Point (Alaska, USA)", type: "Radionuklid", lat: 55.339, lng: -160.493 },
+      { code: "RN75", name: "Charlottesville (Virginia, USA)", type: "Radionuklid", lat: 38.034, lng: -78.477 },
+      { code: "RN16", name: "Yellowknife (Kanada)", type: "Radionuklid", lat: 62.481, lng: -114.474 },
+      { code: "RN11", name: "Rio de Janeiro (Brasilien)", type: "Radionuklid", lat: -22.976, lng: -43.417 },
+      { code: "RN24", name: "Punta Arenas (Chile)", type: "Radionuklid", lat: -53.136, lng: -70.881 },
+      { code: "RN68", name: "Tristan da Cunha (Südatlantik)", type: "Radionuklid", lat: -37.067, lng: -12.317 }
     ];
+
+    const colors = {
+      "Seismisch": "#ff4d4d",
+      "Hydroakustisch": "#00d4ff",
+      "Infraschall": "#ffd166",
+      "Radionuklid": "#06d6a0"
+    };
+
+    const activeTypes = new Set(["Seismisch", "Hydroakustisch", "Infraschall", "Radionuklid"]);
 
     const world = Globe()(document.getElementById('globeViz'))
       .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
       .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
       .backgroundImageUrl('https://unpkg.com/three-globe/example/img/night-sky.png')
-      .pointsData(stations)
       .pointLat('lat')
       .pointLng('lng')
-      .pointColor('color')
-      .pointAltitude(0.03)
-      .pointRadius(0.5)
-      .pointLabel(d => `<div style="background:rgba(0,0,0,0.9);padding:6px 8px;border-radius:4px;border:1px solid ${d.color};"><b>${d.code}</b> – ${d.name}<br/>${d.type}</div>`);
+      .pointColor(d => colors[d.type] || "#ffffff")
+      .pointAltitude(0.025)
+      .pointRadius(0.45)
+      .pointLabel(d => {
+        const col = colors[d.type] || "#ffffff";
+        return `<div style="background:rgba(0,0,0,0.92);padding:6px 9px;border-radius:4px;border:1px solid ${col};"><b>${d.code}</b> – ${d.name}<br/>${d.type}</div>`;
+      });
 
     world.controls().autoRotate = true;
     world.controls().autoRotateSpeed = 0.4;
     world.controls().addEventListener('start', () => { world.controls().autoRotate = false; });
+
+    function toggleType(type, btn) {
+      if (activeTypes.has(type)) {
+        activeTypes.delete(type);
+        btn.classList.add('off');
+      } else {
+        activeTypes.add(type);
+        btn.classList.remove('off');
+      }
+      updateGlobe();
+    }
+
+    function updateGlobe() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const filtered = stations.filter(s => {
+        const typeOk = activeTypes.has(s.type);
+        const textOk = !q || s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.type.toLowerCase().includes(q);
+        return typeOk && textOk;
+      });
+      world.pointsData(filtered);
+      document.getElementById('count').textContent = `Angezeigt: ${filtered.length} von ${stations.length} Stationen`;
+    }
+
+    ["Seismisch", "Hydroakustisch", "Infraschall", "Radionuklid"].forEach(t => {
+      const el = document.getElementById('c-' + t);
+      if (el) el.textContent = stations.filter(s => s.type === t).length;
+    });
+
+    updateGlobe();
   </script>
 </body>
 </html>
