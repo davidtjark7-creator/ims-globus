@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>CTBTO IMS Globus</title>
+  <style>
+    body { margin: 0; background: #000814; overflow: hidden; font-family: Arial, sans-serif; color: #fff; }
+    #legend {
+      position: absolute; bottom: 16px; left: 16px; background: rgba(10, 15, 30, 0.88);
+      padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); font-size: 13px;
+    }
+    .item { display: flex; align-items: center; margin: 4px 0; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; display: inline-block; }
+  </style>
+  <script src="https://unpkg.com/globe.gl"></script>
+</head>
+<body>
+  <div id="globeViz"></div>
+  <div id="legend">
+    <strong>CTBTO – IMS</strong>
+    <div class="item"><span class="dot" style="background:#ff4d4d;"></span>Seismisch</div>
+    <div class="item"><span class="dot" style="background:#00d4ff;"></span>Hydroakustisch</div>
+    <div class="item"><span class="dot" style="background:#ffd166;"></span>Infraschall</div>
+    <div class="item"><span class="dot" style="background:#06d6a0;"></span>Radionuklid</div>
+  </div>
+  <script>
+    const stations = [
+      { code: "PS19", name: "GERES (Freyung, DE)", type: "Seismisch", lat: 48.845, lng: 13.701, color: "#ff4d4d" },
+      { code: "PS27", name: "NOA (Hamar, NO)", type: "Seismisch", lat: 60.735, lng: 11.541, color: "#ff4d4d" },
+      { code: "HA01", name: "Cape Leeuwin (AU)", type: "Hydroakustisch", lat: -34.893, lng: 114.154, color: "#00d4ff" },
+      { code: "HA08", name: "Diego Garcia", type: "Hydroakustisch", lat: -7.300, lng: 72.400, color: "#00d4ff" },
+      { code: "IS26", name: "Freyung (DE)", type: "Infraschall", lat: 48.846, lng: 13.702, color: "#ffd166" },
+      { code: "IS53", name: "Fairbanks (US)", type: "Infraschall", lat: 64.875, lng: -147.861, color: "#ffd166" },
+      { code: "RN33", name: "Schauinsland (DE)", type: "Radionuklid", lat: 47.913, lng: 7.908, color: "#06d6a0" },
+      { code: "RN38", name: "Takasaki (JP)", type: "Radionuklid", lat: 36.304, lng: 139.077, color: "#06d6a0" }
+    ];
+
+    const world = Globe()(document.getElementById('globeViz'))
+      .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+      .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
+      .backgroundImageUrl('https://unpkg.com/three-globe/example/img/night-sky.png')
+      .pointsData(stations)
+      .pointLat('lat')
+      .pointLng('lng')
+      .pointColor('color')
+      .pointAltitude(0.03)
+      .pointRadius(0.5)
+      .pointLabel(d => `<div style="background:rgba(0,0,0,0.9);padding:6px 8px;border-radius:4px;border:1px solid ${d.color};"><b>${d.code}</b> – ${d.name}<br/>${d.type}</div>`);
+
+    world.controls().autoRotate = true;
+    world.controls().autoRotateSpeed = 0.4;
+    world.controls().addEventListener('start', () => { world.controls().autoRotate = false; });
+  </script>
+</body>
+</html>
