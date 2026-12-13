@@ -282,5 +282,9 @@
   { "code": "RN13", "name": "Edea (Kamerun)", "type": "Radionuklid", "lat": 3.8, "lng": 10.2 },
   { "code": "RN30", "name": "Port-aux-Français, Kerguelen (Frankreich)", "type": "Radionuklid", "lat": -49.4, "lng": 70.3 },
   { "code": "AS74", "name": "Wadi Sarin (Oman)", "type": "Seismisch", "lat": 23.2, "lng": 58.6 },
-  { "code": "AS85", "name": "Arti (Russland)", "type": "Seismisch", "lat": 56.4, "lng": 58.6 }
+  { "code": "AS85", "name": "Arti (Russland)", "type": "Seismisch", "lat": 56.4, "lng": 58.6 },
+  { "code": "AS75", "name": "Port Moresby (Papua-Neuguinea)", "type": "Seismisch", "lat": -9.4, "lng": 147.2 },
+  { "code": "AS77", "name": "Atahualpa (Peru)", "type": "Seismisch", "lat": -7.0, "lng": -78.4 },
+  { "code": "AS93", "name": "Magadan (Russland)", "type": "Seismisch", "lat": 59.58, "lng": 150.78 },
+  { "code": "AS100", "name": "Colombo (Sri Lanka)", "type": "Seismisch", "lat": 6.9, "lng": 79.9 }
 ]
