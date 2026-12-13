@@ -9,7 +9,7 @@
     #panel {
       position: absolute; bottom: 16px; left: 16px; background: rgba(10, 15, 30, 0.9);
       padding: 12px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22);
-      font-size: 13px; min-width: 225px; z-index: 10;
+      font-size: 13px; min-width: 225px; z-index: 10; transition: opacity 0.25s ease;
     }
     #panel h3 { margin: 0 0 8px 0; font-size: 14px; }
     .filter-btn {
@@ -29,8 +29,8 @@
 
     #regions {
       position: absolute; top: 16px; right: 16px;
-      display: flex; flex-wrap: wrap; gap: 6px; max-width: 480px;
-      justify-content: flex-end; z-index: 10;
+      display: flex; flex-wrap: wrap; gap: 6px; max-width: 520px;
+      justify-content: flex-end; z-index: 10; transition: opacity 0.25s ease;
     }
     .region-btn {
       background: rgba(10, 15, 30, 0.88);
@@ -49,6 +49,21 @@
     }
     .sim-btn:hover {
       background: rgba(239, 68, 68, 1);
+    }
+
+    /* Dezenter Hinweis im Fokus-Modus */
+    #hud-restore {
+      display: none;
+      position: absolute; top: 16px; right: 16px;
+      background: rgba(10, 15, 30, 0.65);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.75);
+      padding: 6px 10px; border-radius: 6px;
+      cursor: pointer; font-size: 11px; z-index: 20;
+    }
+    #hud-restore:hover {
+      background: rgba(10, 15, 30, 0.95);
+      color: #fff;
     }
 
     /* Interaktives Stations-Info-Panel oben rechts */
@@ -121,7 +136,9 @@
 <body>
   <div id="globeViz"></div>
 
-  <div id="regions">
+  <button id="hud-restore" onclick="toggleHUD()" title="Menüs wieder einblenden (Taste H)">👁️ UI einblenden (H)</button>
+
+  <div id="regions" class="hud-element">
     <button class="region-btn" onclick="flyToRegion(50, 15, 1.8)">Europa</button>
     <button class="region-btn" onclick="flyToRegion(35, 105, 1.9)">Asien</button>
     <button class="region-btn" onclick="flyToRegion(10, -150, 2.2)">Pazifik</button>
@@ -130,10 +147,11 @@
     <button class="region-btn" onclick="flyToRegion(42, -100, 1.9)">Nordamerika</button>
     <button class="region-btn" onclick="flyToRegion(-18, -60, 1.9)">Südamerika</button>
     <button class="region-btn" onclick="resetGlobe()" title="Ansicht zurücksetzen & Rotation starten">↻ Übersicht</button>
+    <button class="region-btn" onclick="toggleHUD()" title="Präsentations-Modus: Alle Menüs ausblenden (Taste H)">👁️ Fokus (H)</button>
     <button class="region-btn sim-btn" onclick="startSimulation()">⚡ Detektion simulieren</button>
   </div>
 
-  <div id="info-panel">
+  <div id="info-panel" class="hud-element">
     <div class="info-header">
       <span class="info-code" id="info-code">CODE</span>
       <button id="info-close" onclick="closeInfoPanel()" title="Schließen">✕</button>
@@ -145,7 +163,7 @@
     <button id="info-zoom" onclick="zoomToSelectedStation()">🎯 Heranzoomen</button>
   </div>
 
-  <div id="panel">
+  <div id="panel" class="hud-element">
     <h3>CTBTO – IMS Stationen</h3>
     <button class="filter-btn" data-type="Seismisch" onclick="toggleType('Seismisch', this)">
       <span class="left-group"><span class="dot" style="background:#ff4d4d;"></span>Seismisch</span>
@@ -163,11 +181,11 @@
       <span class="left-group"><span class="dot" style="background:#06d6a0;"></span>Radionuklid</span>
       <span id="c-Radionuklid">0</span>
     </button>
-    <input id="search" type="text" placeholder="Station oder Code suchen..." oninput="updateGlobe()" />
+    <input id="search" type="text" placeholder="Station/Code suchen (Enter = Fokus)..." oninput="updateGlobe()" onkeydown="handleSearchKey(event)" />
     <div id="count"></div>
   </div>
 
-  <div id="sim-box">
+  <div id="sim-box" class="hud-element">
     <h4>
       <span>⚠️ Event-Detektion (Simulation)</span>
       <button id="sim-close" onclick="stopSimulation()" title="Simulation beenden">✕</button>
@@ -392,6 +410,7 @@
     };
 
     let selectedStation = null;
+    let hudVisible = true;
     const activeTypes = new Set(["Seismisch", "Hydroakustisch", "Infraschall", "Radionuklid"]);
 
     const world = Globe()(document.getElementById('globeViz'))
@@ -408,14 +427,13 @@
         return `<div style="background:rgba(0,0,0,0.92);padding:6px 9px;border-radius:4px;border:1px solid ${col};"><b>${d.code}</b> – ${d.name}<br/>${d.type}</div>`;
       })
       .onPointClick(station => {
+        if (!hudVisible) toggleHUD();
         openInfoPanel(station);
       })
-      // Konfiguration für Simulations-Ringe (Epizentrum)
       .ringColor(() => t => `rgba(255, 77, 77, ${1 - t})`)
       .ringMaxRadius(12)
       .ringPropagationSpeed(4)
       .ringRepeatPeriod(900)
-      // Konfiguration für Simulations-Signalbögen
       .arcColor('color')
       .arcDashLength(0.45)
       .arcDashGap(0.2)
@@ -425,6 +443,30 @@
     world.controls().autoRotate = true;
     world.controls().autoRotateSpeed = 0.4;
     world.controls().addEventListener('start', () => { world.controls().autoRotate = false; });
+
+    function toggleHUD() {
+      hudVisible = !hudVisible;
+      document.getElementById('regions').style.display = hudVisible ? 'flex' : 'none';
+      document.getElementById('panel').style.display = hudVisible ? 'block' : 'none';
+      if (!hudVisible) {
+        document.getElementById('info-panel').style.display = 'none';
+        document.getElementById('sim-box').style.display = 'none';
+        document.getElementById('hud-restore').style.display = 'block';
+      } else {
+        document.getElementById('hud-restore').style.display = 'none';
+        if (selectedStation) document.getElementById('info-panel').style.display = 'block';
+        if (simTimers.length > 0 || world.ringsData().length > 0) {
+          document.getElementById('sim-box').style.display = 'block';
+        }
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (e.key.toLowerCase() === 'h') {
+        toggleHUD();
+      }
+    });
 
     function openInfoPanel(station) {
       selectedStation = station;
@@ -475,15 +517,32 @@
       updateGlobe();
     }
 
-    function updateGlobe() {
+    function getFilteredStations() {
       const q = document.getElementById('search').value.trim().toLowerCase();
-      const filtered = stations.filter(s => {
+      return stations.filter(s => {
         const typeOk = activeTypes.has(s.type);
         const textOk = !q || s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.type.toLowerCase().includes(q);
         return typeOk && textOk;
       });
+    }
+
+    function updateGlobe() {
+      const filtered = getFilteredStations();
       world.pointsData(filtered);
       document.getElementById('count').textContent = `Angezeigt: ${filtered.length} von ${stations.length} Stationen`;
+    }
+
+    function handleSearchKey(e) {
+      if (e.key === 'Enter') {
+        const filtered = getFilteredStations();
+        if (filtered.length > 0) {
+          const target = filtered[0];
+          openInfoPanel(target);
+          world.controls().autoRotate = false;
+          world.pointOfView({ lat: target.lat, lng: target.lng, altitude: 1.0 }, 1100);
+          e.target.blur();
+        }
+      }
     }
 
     ["Seismisch", "Hydroakustisch", "Infraschall", "Radionuklid"].forEach(t => {
