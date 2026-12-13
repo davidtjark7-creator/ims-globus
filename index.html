@@ -29,19 +29,54 @@
 
     #regions {
       position: absolute; top: 16px; right: 16px;
-      display: flex; flex-wrap: wrap; gap: 6px; max-width: 440px;
+      display: flex; flex-wrap: wrap; gap: 6px; max-width: 480px;
       justify-content: flex-end; z-index: 10;
     }
     .region-btn {
       background: rgba(10, 15, 30, 0.88);
       border: 1px solid rgba(255,255,255,0.25);
       color: #fff; padding: 6px 10px; border-radius: 6px;
-      cursor: pointer; font-size: 12px;
+      cursor: pointer; font-size: 12px; transition: 0.2s;
     }
     .region-btn:hover {
       background: rgba(35, 55, 95, 0.95);
       border-color: rgba(255,255,255,0.5);
     }
+    .sim-btn {
+      background: rgba(220, 38, 38, 0.85);
+      border: 1px solid #ff6b6b;
+      font-weight: bold;
+    }
+    .sim-btn:hover {
+      background: rgba(239, 68, 68, 1);
+    }
+
+    /* Simulations-Log Box unten rechts */
+    #sim-box {
+      display: none;
+      position: absolute; bottom: 16px; right: 16px;
+      background: rgba(10, 15, 30, 0.94);
+      border: 1px solid #ff4d4d;
+      border-radius: 8px; padding: 14px 16px;
+      width: 300px; z-index: 10;
+      box-shadow: 0 0 20px rgba(255, 77, 77, 0.25);
+    }
+    #sim-box h4 {
+      margin: 0 0 6px 0; font-size: 14px; color: #ff6b6b;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    #sim-close {
+      background: none; border: none; color: #aaa; cursor: pointer; font-size: 16px; padding: 0;
+    }
+    #sim-close:hover { color: #fff; }
+    .sim-meta { font-size: 11px; color: #b8c4d9; margin-bottom: 10px; }
+    .sim-step {
+      font-size: 12px; margin: 6px 0; padding: 6px 8px;
+      border-radius: 5px; background: rgba(255,255,255,0.05);
+      border-left: 3px solid #555; opacity: 0.35; transition: all 0.4s ease;
+    }
+    .sim-step.active { opacity: 1; background: rgba(255,255,255,0.1); }
+    .sim-step b { display: block; margin-bottom: 2px; }
   </style>
   <script src="https://unpkg.com/globe.gl"></script>
 </head>
@@ -57,6 +92,7 @@
     <button class="region-btn" onclick="flyToRegion(42, -100, 1.9)">Nordamerika</button>
     <button class="region-btn" onclick="flyToRegion(-18, -60, 1.9)">Südamerika</button>
     <button class="region-btn" onclick="resetGlobe()" title="Ansicht zurücksetzen & Rotation starten">↻ Übersicht</button>
+    <button class="region-btn sim-btn" onclick="startSimulation()">⚡ Detektion simulieren</button>
   </div>
 
   <div id="panel">
@@ -81,9 +117,29 @@
     <div id="count"></div>
   </div>
 
+  <div id="sim-box">
+    <h4>
+      <span>⚠️ Event-Detektion (Simulation)</span>
+      <button id="sim-close" onclick="stopSimulation()" title="Simulation beenden">✕</button>
+    </h4>
+    <div class="sim-meta">Referenzszenario: Punggye-ri (41.30° N, 129.08° E)<br/>Unterirdischer Test – Multi-Technologie-Verifikation</div>
+    <div class="sim-step" id="step-1" style="border-left-color: #ff4d4d;">
+      <b>1. Seismische Wellen (T + 1–12 Min.)</b>
+      Erste P-Wellen erreichen PS31 (Südkorea), PS22 (Japan), PS36 (Russland) & PS12 (China).
+    </div>
+    <div class="sim-step" id="step-2" style="border-left-color: #ffd166;">
+      <b>2. Infraschall (T + 30–180 Min.)</b>
+      Atmosphärische Druckwellen registriert an IS30 (Isumi), IS45 (Ussuriysk) & IS44 (Kamtschatka).
+    </div>
+    <div class="sim-step" id="step-3" style="border-left-color: #06d6a0;">
+      <b>3. Radionuklide (T + 12–72 Std.)</b>
+      Edelgase (z. B. Xenon-133) bestätigen nuklearen Ursprung an RN38 (Takasaki) & RN58 (Ussuriysk).
+    </div>
+  </div>
+
   <script>
     const stations = [
-      // SEISMISCH (Rot - Primär- & Auxiliarstationen)
+      // SEISMISCH (Rot)
       { code: "PS19", name: "GERES (Freyung, Deutschland)", type: "Seismisch", lat: 48.845, lng: 13.701 },
       { code: "AS35", name: "GRFO (Gräfenberg, Deutschland)", type: "Seismisch", lat: 49.692, lng: 11.222 },
       { code: "PS27", name: "NOA (Hamar, Norwegen)", type: "Seismisch", lat: 60.735, lng: 11.541 },
@@ -166,7 +222,7 @@
       { code: "PS50", name: "MAW (Mawson, Antarktis)", type: "Seismisch", lat: -67.604, lng: 62.871 },
       { code: "AS34", name: "PMSA (Palmer Station, Antarktis)", type: "Seismisch", lat: -64.774, lng: -64.049 },
 
-      // HYDROAKUSTISCH (Blau - Alle 11 Stationen des IMS!)
+      // HYDROAKUSTISCH (Blau)
       { code: "HA01", name: "Cape Leeuwin (Australien)", type: "Hydroakustisch", lat: -34.893, lng: 114.154 },
       { code: "HA02", name: "Queen Charlotte Islands (Kanada)", type: "Hydroakustisch", lat: 53.254, lng: -132.541 },
       { code: "HA03", name: "Juan Fernández (Chile)", type: "Hydroakustisch", lat: -33.658, lng: -78.847 },
@@ -292,7 +348,18 @@
       .pointLabel(d => {
         const col = colors[d.type] || "#ffffff";
         return `<div style="background:rgba(0,0,0,0.92);padding:6px 9px;border-radius:4px;border:1px solid ${col};"><b>${d.code}</b> – ${d.name}<br/>${d.type}</div>`;
-      });
+      })
+      // Konfiguration für Simulations-Ringe (Epizentrum)
+      .ringColor(() => t => `rgba(255, 77, 77, ${1 - t})`)
+      .ringMaxRadius(12)
+      .ringPropagationSpeed(4)
+      .ringRepeatPeriod(900)
+      // Konfiguration für Simulations-Signalbögen
+      .arcColor('color')
+      .arcDashLength(0.45)
+      .arcDashGap(0.2)
+      .arcDashAnimateTime(1400)
+      .arcStroke(0.65);
 
     world.controls().autoRotate = true;
     world.controls().autoRotateSpeed = 0.4;
@@ -304,6 +371,7 @@
     }
 
     function resetGlobe() {
+      stopSimulation();
       world.pointOfView({ lat: 20, lng: 10, altitude: 2.3 }, 1200);
       world.controls().autoRotate = true;
     }
@@ -334,6 +402,79 @@
       const el = document.getElementById('c-' + t);
       if (el) el.textContent = stations.filter(s => s.type === t).length;
     });
+
+    // --- DETEKTIONS-SIMULATION ---
+    let simTimers = [];
+
+    function startSimulation() {
+      stopSimulation();
+      world.controls().autoRotate = false;
+
+      // Epizentrum: Punggye-ri Testgelände
+      const epicenter = { lat: 41.30, lng: 129.08 };
+
+      // Kamera auf Ostasien/Nordwestpazifik schwenken
+      world.pointOfView({ lat: 39.5, lng: 132.0, altitude: 1.45 }, 1200);
+
+      // Info-Box einblenden
+      document.getElementById('sim-box').style.display = 'block';
+
+      // Pulsierenden Ring am Epizentrum starten
+      world.ringsData([epicenter]);
+
+      // Zielstationen für die drei Phasen definieren
+      const seismicTargets = ["PS31", "PS22", "PS36", "PS12", "AS55", "PS25", "PS23"];
+      const infrasoundTargets = ["IS30", "IS45", "IS44", "IS34", "IS53"];
+      const radionuclideTargets = ["RN38", "RN58", "RN37", "RN60", "RN20"];
+
+      const buildArcs = (codes, color) => {
+        return codes.map(code => {
+          const st = stations.find(s => s.code === code);
+          if (!st) return null;
+          return {
+            startLat: epicenter.lat,
+            startLng: epicenter.lng,
+            endLat: st.lat,
+            endLng: st.lng,
+            color: color
+          };
+        }).filter(Boolean);
+      };
+
+      let currentArcs = [];
+
+      // Phase 1: Seismik (sofort nach Kameraschwenk)
+      simTimers.push(setTimeout(() => {
+        document.getElementById('step-1').classList.add('active');
+        currentArcs = [...currentArcs, ...buildArcs(seismicTargets, "#ff4d4d")];
+        world.arcsData(currentArcs);
+      }, 600));
+
+      // Phase 2: Infraschall (+2.4 Sekunden)
+      simTimers.push(setTimeout(() => {
+        document.getElementById('step-2').classList.add('active');
+        currentArcs = [...currentArcs, ...buildArcs(infrasoundTargets, "#ffd166")];
+        world.arcsData(currentArcs);
+      }, 3000));
+
+      // Phase 3: Radionuklide (+4.8 Sekunden)
+      simTimers.push(setTimeout(() => {
+        document.getElementById('step-3').classList.add('active');
+        currentArcs = [...currentArcs, ...buildArcs(radionuclideTargets, "#06d6a0")];
+        world.arcsData(currentArcs);
+      }, 5400));
+    }
+
+    function stopSimulation() {
+      simTimers.forEach(t => clearTimeout(t));
+      simTimers = [];
+      world.ringsData([]);
+      world.arcsData([]);
+      document.getElementById('sim-box').style.display = 'none';
+      ['step-1', 'step-2', 'step-3'].forEach(id => {
+        document.getElementById(id).classList.remove('active');
+      });
+    }
 
     updateGlobe();
   </script>
