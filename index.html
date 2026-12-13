@@ -51,6 +51,44 @@
       background: rgba(239, 68, 68, 1);
     }
 
+    /* Interaktives Stations-Info-Panel oben rechts */
+    #info-panel {
+      display: none;
+      position: absolute; top: 112px; right: 16px;
+      background: rgba(10, 15, 30, 0.94);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 8px; padding: 14px 16px;
+      width: 300px; z-index: 10;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+    }
+    .info-header {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .info-code {
+      font-size: 11px; font-weight: bold; padding: 2px 7px;
+      border-radius: 4px; background: rgba(255,255,255,0.12); display: inline-block;
+    }
+    #info-close {
+      background: none; border: none; color: #aaa; cursor: pointer;
+      font-size: 16px; line-height: 1; padding: 0;
+    }
+    #info-close:hover { color: #fff; }
+    #info-name { margin: 4px 0 6px 0; font-size: 15px; font-weight: bold; }
+    #info-type { font-size: 12px; font-weight: bold; margin-bottom: 8px; }
+    #info-coords { font-size: 11px; color: #b8c4d9; margin-bottom: 10px; }
+    #info-desc {
+      font-size: 12px; line-height: 1.45; color: #e2e8f0;
+      background: rgba(255,255,255,0.05); padding: 8px 10px; border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    #info-zoom {
+      width: 100%; background: rgba(59, 130, 246, 0.25);
+      border: 1px solid rgba(96, 165, 250, 0.6); color: #fff;
+      padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;
+    }
+    #info-zoom:hover { background: rgba(59, 130, 246, 0.45); }
+
     /* Simulations-Log Box unten rechts */
     #sim-box {
       display: none;
@@ -93,6 +131,18 @@
     <button class="region-btn" onclick="flyToRegion(-18, -60, 1.9)">Südamerika</button>
     <button class="region-btn" onclick="resetGlobe()" title="Ansicht zurücksetzen & Rotation starten">↻ Übersicht</button>
     <button class="region-btn sim-btn" onclick="startSimulation()">⚡ Detektion simulieren</button>
+  </div>
+
+  <div id="info-panel">
+    <div class="info-header">
+      <span class="info-code" id="info-code">CODE</span>
+      <button id="info-close" onclick="closeInfoPanel()" title="Schließen">✕</button>
+    </div>
+    <div id="info-name">Stationsname</div>
+    <div id="info-type">Technologie</div>
+    <div id="info-coords">Koordinaten</div>
+    <div id="info-desc">Beschreibung</div>
+    <button id="info-zoom" onclick="zoomToSelectedStation()">🎯 Heranzoomen</button>
   </div>
 
   <div id="panel">
@@ -334,6 +384,14 @@
       "Radionuklid": "#06d6a0"
     };
 
+    const descriptions = {
+      "Seismisch": "Misst Bodenerschütterungen (P- und S-Wellen) durch die Erdkruste. Hilft dabei, unterirdische Explosionen von natürlichen Erdbeben zu unterscheiden und das Epizentrum zu bestimmen.",
+      "Hydroakustisch": "Registriert Schallwellen im Ozean (besonders im SOFAR-Kanal). Erfasst Unterwasser- oder küstennahe Explosionen oft über tausende Kilometer hinweg.",
+      "Infraschall": "Erkennt extrem niederfrequente Schallwellen (< 20 Hz) in der Atmosphäre von atmosphärischen oder oberflächennahen Detonationen.",
+      "Radionuklid": "Filtert radioaktive Partikel und Edelgase (wie Xenon) aus der Luft. Liefert den eindeutigen Beweis für eine nukleare Kettenreaktion."
+    };
+
+    let selectedStation = null;
     const activeTypes = new Set(["Seismisch", "Hydroakustisch", "Infraschall", "Radionuklid"]);
 
     const world = Globe()(document.getElementById('globeViz'))
@@ -348,6 +406,9 @@
       .pointLabel(d => {
         const col = colors[d.type] || "#ffffff";
         return `<div style="background:rgba(0,0,0,0.92);padding:6px 9px;border-radius:4px;border:1px solid ${col};"><b>${d.code}</b> – ${d.name}<br/>${d.type}</div>`;
+      })
+      .onPointClick(station => {
+        openInfoPanel(station);
       })
       // Konfiguration für Simulations-Ringe (Epizentrum)
       .ringColor(() => t => `rgba(255, 77, 77, ${1 - t})`)
@@ -365,6 +426,32 @@
     world.controls().autoRotateSpeed = 0.4;
     world.controls().addEventListener('start', () => { world.controls().autoRotate = false; });
 
+    function openInfoPanel(station) {
+      selectedStation = station;
+      const col = colors[station.type] || "#ffffff";
+      const panel = document.getElementById('info-panel');
+      document.getElementById('info-code').textContent = station.code;
+      document.getElementById('info-code').style.border = `1px solid ${col}`;
+      document.getElementById('info-name').textContent = station.name;
+      document.getElementById('info-type').textContent = `● ${station.type}`;
+      document.getElementById('info-type').style.color = col;
+      document.getElementById('info-coords').textContent = `Lat: ${station.lat.toFixed(3)}° | Lng: ${station.lng.toFixed(3)}°`;
+      document.getElementById('info-desc').textContent = descriptions[station.type] || "";
+      panel.style.borderColor = col;
+      panel.style.display = 'block';
+    }
+
+    function closeInfoPanel() {
+      selectedStation = null;
+      document.getElementById('info-panel').style.display = 'none';
+    }
+
+    function zoomToSelectedStation() {
+      if (!selectedStation) return;
+      world.controls().autoRotate = false;
+      world.pointOfView({ lat: selectedStation.lat, lng: selectedStation.lng, altitude: 0.9 }, 1100);
+    }
+
     function flyToRegion(lat, lng, altitude) {
       world.controls().autoRotate = false;
       world.pointOfView({ lat, lng, altitude }, 1200);
@@ -372,6 +459,7 @@
 
     function resetGlobe() {
       stopSimulation();
+      closeInfoPanel();
       world.pointOfView({ lat: 20, lng: 10, altitude: 2.3 }, 1200);
       world.controls().autoRotate = true;
     }
@@ -410,19 +498,11 @@
       stopSimulation();
       world.controls().autoRotate = false;
 
-      // Epizentrum: Punggye-ri Testgelände
       const epicenter = { lat: 41.30, lng: 129.08 };
-
-      // Kamera auf Ostasien/Nordwestpazifik schwenken
       world.pointOfView({ lat: 39.5, lng: 132.0, altitude: 1.45 }, 1200);
-
-      // Info-Box einblenden
       document.getElementById('sim-box').style.display = 'block';
-
-      // Pulsierenden Ring am Epizentrum starten
       world.ringsData([epicenter]);
 
-      // Zielstationen für die drei Phasen definieren
       const seismicTargets = ["PS31", "PS22", "PS36", "PS12", "AS55", "PS25", "PS23"];
       const infrasoundTargets = ["IS30", "IS45", "IS44", "IS34", "IS53"];
       const radionuclideTargets = ["RN38", "RN58", "RN37", "RN60", "RN20"];
@@ -443,21 +523,18 @@
 
       let currentArcs = [];
 
-      // Phase 1: Seismik (sofort nach Kameraschwenk)
       simTimers.push(setTimeout(() => {
         document.getElementById('step-1').classList.add('active');
         currentArcs = [...currentArcs, ...buildArcs(seismicTargets, "#ff4d4d")];
         world.arcsData(currentArcs);
       }, 600));
 
-      // Phase 2: Infraschall (+2.4 Sekunden)
       simTimers.push(setTimeout(() => {
         document.getElementById('step-2').classList.add('active');
         currentArcs = [...currentArcs, ...buildArcs(infrasoundTargets, "#ffd166")];
         world.arcsData(currentArcs);
       }, 3000));
 
-      // Phase 3: Radionuklide (+4.8 Sekunden)
       simTimers.push(setTimeout(() => {
         document.getElementById('step-3').classList.add('active');
         currentArcs = [...currentArcs, ...buildArcs(radionuclideTargets, "#06d6a0")];
