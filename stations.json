@@ -266,5 +266,9 @@
   { "code": "AS39", "name": "Mount Meron (Israel)", "type": "Seismisch", "lat": 33.0, "lng": 35.4 },
   { "code": "AS69", "name": "Chichijima, Ogasawara (Japan)", "type": "Seismisch", "lat": 27.1, "lng": 142.2 },
   { "code": "IS41", "name": "Charters Towers, Queensland (Australien)", "type": "Infraschall", "lat": -20.1, "lng": 146.3 },
-  { "code": "RN25", "name": "Hanga Roa / Osterinsel (Chile)", "type": "Radionuklid", "lat": -27.15, "lng": -109.43 }
+  { "code": "RN25", "name": "Hanga Roa / Osterinsel (Chile)", "type": "Radionuklid", "lat": -27.15, "lng": -109.43 },
+  { "code": "PS07", "name": "Brasília (Brasilien)", "type": "Seismisch", "lat": -15.642, "lng": -48.015 },
+  { "code": "PS08", "name": "Lac du Bonnet, Manitoba (Kanada)", "type": "Seismisch", "lat": 50.250, "lng": -95.875 },
+  { "code": "AS06", "name": "Narrogin, Western Australia (Australien)", "type": "Seismisch", "lat": -32.927, "lng": 117.239 },
+  { "code": "AS17", "name": "Inuvik, Northwest Territories (Kanada)", "type": "Seismisch", "lat": 68.307, "lng": -133.520 }
 ]
