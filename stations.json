@@ -228,5 +228,15 @@
   { "code": "AS97", "name": "Sutherland (Südafrika)", "type": "Seismisch", "lat": -32.380, "lng": 20.812 },
   { "code": "AS106", "name": "Tuckaleechee Caverns, Tennessee (USA)", "type": "Seismisch", "lat": 35.724, "lng": -83.781 },
   { "code": "AS108", "name": "Piñon Flat, Kalifornien (USA)", "type": "Seismisch", "lat": 33.609, "lng": -116.455 },
-  { "code": "AS111", "name": "Kodiak Island, Alaska (USA)", "type": "Seismisch", "lat": 57.783, "lng": -152.583 }
+  { "code": "AS111", "name": "Kodiak Island, Alaska (USA)", "type": "Seismisch", "lat": 57.783, "lng": -152.583 },
+  { "code": "IS19", "name": "Ivittuut (Grönland, Dänemark)", "type": "Infraschall", "lat": 61.200, "lng": -48.167 },
+  { "code": "IS21", "name": "Esmeraldas (Ecuador)", "type": "Infraschall", "lat": 0.960, "lng": -79.650 },
+  { "code": "IS23", "name": "Nouméa (Neukaledonien, Frankreich)", "type": "Infraschall", "lat": -22.275, "lng": 166.458 },
+  { "code": "IS25", "name": "Montagne des Pères (Französisch-Guayana, Frankreich)", "type": "Infraschall", "lat": 5.100, "lng": -52.600 },
+  { "code": "IS28", "name": "Arta Tunnel (Dschibuti)", "type": "Infraschall", "lat": 11.531, "lng": 42.847 },
+  { "code": "IS29", "name": "Garni (Armenien)", "type": "Infraschall", "lat": 40.114, "lng": 44.739 },
+  { "code": "RN02", "name": "Bariloche (Argentinien)", "type": "Radionuklid", "lat": -41.133, "lng": -71.310 },
+  { "code": "RN03", "name": "Salta (Argentinien)", "type": "Radionuklid", "lat": -24.782, "lng": -65.423 },
+  { "code": "RN06", "name": "Brisbane (Australien)", "type": "Radionuklid", "lat": -27.470, "lng": 153.026 },
+  { "code": "RN07", "name": "Macquarie Island (Australien)", "type": "Radionuklid", "lat": -54.500, "lng": 158.950 }
 ]
