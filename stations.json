@@ -261,5 +261,10 @@
   { "code": "RN39", "name": "Kiritimati (Kiribati)", "type": "Radionuklid", "lat": 2.0, "lng": -157.4 },
   { "code": "RN56", "name": "Peleduy (Russland)", "type": "Radionuklid", "lat": 59.6, "lng": 112.6 },
   { "code": "RN73", "name": "Palmer Station (Antarktis, USA)", "type": "Radionuklid", "lat": -64.8, "lng": -64.1 },
-  { "code": "RN78", "name": "Midway Islands (USA)", "type": "Radionuklid", "lat": 28.2, "lng": -177.4 }
+  { "code": "RN78", "name": "Midway Islands (USA)", "type": "Radionuklid", "lat": 28.2, "lng": -177.4 },
+  { "code": "AS29", "name": "Kottamya (Ägypten)", "type": "Seismisch", "lat": 29.5, "lng": 31.8 },
+  { "code": "AS39", "name": "Mount Meron (Israel)", "type": "Seismisch", "lat": 33.0, "lng": 35.4 },
+  { "code": "AS69", "name": "Chichijima, Ogasawara (Japan)", "type": "Seismisch", "lat": 27.1, "lng": 142.2 },
+  { "code": "IS41", "name": "Charters Towers, Queensland (Australien)", "type": "Infraschall", "lat": -20.1, "lng": 146.3 },
+  { "code": "RN25", "name": "Hanga Roa / Osterinsel (Chile)", "type": "Radionuklid", "lat": -27.15, "lng": -109.43 }
 ]
