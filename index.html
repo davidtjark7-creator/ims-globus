@@ -29,7 +29,7 @@
 
     #regions {
       position: absolute; top: 16px; right: 16px;
-      display: flex; flex-wrap: wrap; gap: 6px; max-width: 520px;
+      display: flex; flex-wrap: wrap; gap: 6px; max-width: 560px;
       justify-content: flex-end; z-index: 10; transition: opacity 0.25s ease;
     }
     .region-btn {
@@ -41,6 +41,14 @@
     .region-btn:hover {
       background: rgba(35, 55, 95, 0.95);
       border-color: rgba(255,255,255,0.5);
+    }
+    .tour-btn {
+      background: rgba(37, 99, 235, 0.85);
+      border: 1px solid #60a5fa;
+      font-weight: bold;
+    }
+    .tour-btn:hover {
+      background: rgba(59, 130, 246, 1);
     }
     .sim-btn {
       background: rgba(220, 38, 38, 0.85);
@@ -104,6 +112,26 @@
     }
     #info-zoom:hover { background: rgba(59, 130, 246, 0.45); }
 
+    /* Auto-Führungs Box unten rechts */
+    #tour-box {
+      display: none;
+      position: absolute; bottom: 16px; right: 16px;
+      background: rgba(10, 15, 30, 0.94);
+      border: 1px solid #60a5fa;
+      border-radius: 8px; padding: 12px 15px;
+      width: 300px; z-index: 10;
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.25);
+    }
+    #tour-box h4 {
+      margin: 0 0 6px 0; font-size: 13px; color: #93c5fd;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    #tour-close {
+      background: none; border: none; color: #aaa; cursor: pointer; font-size: 16px; padding: 0;
+    }
+    #tour-close:hover { color: #fff; }
+    #tour-status { font-size: 12px; color: #e2e8f0; line-height: 1.4; }
+
     /* Simulations-Log Box unten rechts */
     #sim-box {
       display: none;
@@ -148,6 +176,7 @@
     <button class="region-btn" onclick="flyToRegion(-18, -60, 1.9)">Südamerika</button>
     <button class="region-btn" onclick="resetGlobe()" title="Ansicht zurücksetzen & Rotation starten">↻ Übersicht</button>
     <button class="region-btn" onclick="toggleHUD()" title="Präsentations-Modus: Alle Menüs ausblenden (Taste H)">👁️ Fokus (H)</button>
+    <button class="region-btn tour-btn" onclick="startTour()">▶ Auto-Führung</button>
     <button class="region-btn sim-btn" onclick="startSimulation()">⚡ Detektion simulieren</button>
   </div>
 
@@ -183,6 +212,14 @@
     </button>
     <input id="search" type="text" placeholder="Station/Code suchen (Enter = Fokus)..." oninput="updateGlobe()" onkeydown="handleSearchKey(event)" />
     <div id="count"></div>
+  </div>
+
+  <div id="tour-box" class="hud-element">
+    <h4>
+      <span>▶ 4-Stationen-Führung</span>
+      <button id="tour-close" onclick="stopTour()" title="Führung beenden">✕</button>
+    </h4>
+    <div id="tour-status">Startet...</div>
   </div>
 
   <div id="sim-box" class="hud-element">
@@ -451,12 +488,16 @@
       if (!hudVisible) {
         document.getElementById('info-panel').style.display = 'none';
         document.getElementById('sim-box').style.display = 'none';
+        document.getElementById('tour-box').style.display = 'none';
         document.getElementById('hud-restore').style.display = 'block';
       } else {
         document.getElementById('hud-restore').style.display = 'none';
         if (selectedStation) document.getElementById('info-panel').style.display = 'block';
         if (simTimers.length > 0 || world.ringsData().length > 0) {
           document.getElementById('sim-box').style.display = 'block';
+        }
+        if (tourTimers.length > 0) {
+          document.getElementById('tour-box').style.display = 'block';
         }
       }
     }
@@ -501,6 +542,7 @@
 
     function resetGlobe() {
       stopSimulation();
+      stopTour();
       closeInfoPanel();
       world.pointOfView({ lat: 20, lng: 10, altitude: 2.3 }, 1200);
       world.controls().autoRotate = true;
@@ -550,11 +592,46 @@
       if (el) el.textContent = stations.filter(s => s.type === t).length;
     });
 
+    // --- 4-STATIONEN-AUTO-FÜHRUNG ---
+    let tourTimers = [];
+    const tourCodes = ["PS19", "HA08", "IS26", "RN33"];
+
+    function startTour() {
+      stopTour();
+      stopSimulation();
+      world.controls().autoRotate = false;
+      document.getElementById('tour-box').style.display = 'block';
+
+      const stepDuration = 3800;
+      tourCodes.forEach((code, idx) => {
+        const st = stations.find(s => s.code === code);
+        if (!st) return;
+
+        tourTimers.push(setTimeout(() => {
+          document.getElementById('tour-status').innerHTML =
+            `<b>Station ${idx + 1} von ${tourCodes.length}:</b> ${st.code} – ${st.name}`;
+          openInfoPanel(st);
+          world.pointOfView({ lat: st.lat, lng: st.lng, altitude: 1.15 }, 1200);
+        }, idx * stepDuration));
+      });
+
+      tourTimers.push(setTimeout(() => {
+        stopTour();
+      }, tourCodes.length * stepDuration));
+    }
+
+    function stopTour() {
+      tourTimers.forEach(t => clearTimeout(t));
+      tourTimers = [];
+      document.getElementById('tour-box').style.display = 'none';
+    }
+
     // --- DETEKTIONS-SIMULATION ---
     let simTimers = [];
 
     function startSimulation() {
       stopSimulation();
+      stopTour();
       world.controls().autoRotate = false;
 
       const epicenter = { lat: 41.30, lng: 129.08 };
