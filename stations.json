@@ -238,5 +238,12 @@
   { "code": "RN02", "name": "Bariloche (Argentinien)", "type": "Radionuklid", "lat": -41.133, "lng": -71.310 },
   { "code": "RN03", "name": "Salta (Argentinien)", "type": "Radionuklid", "lat": -24.782, "lng": -65.423 },
   { "code": "RN06", "name": "Brisbane (Australien)", "type": "Radionuklid", "lat": -27.470, "lng": 153.026 },
-  { "code": "RN07", "name": "Macquarie Island (Australien)", "type": "Radionuklid", "lat": -54.500, "lng": 158.950 }
+  { "code": "RN07", "name": "Macquarie Island (Australien)", "type": "Radionuklid", "lat": -54.500, "lng": 158.950 },
+  { "code": "PS01", "name": "Paso Flores (Argentinien)", "type": "Seismisch", "lat": -40.7, "lng": -70.6 },
+  { "code": "IS01", "name": "Paso Flores (Argentinien)", "type": "Infraschall", "lat": -40.7, "lng": -70.6 },
+  { "code": "IS03", "name": "Davis Base (Antarktis, Australien)", "type": "Infraschall", "lat": -68.4, "lng": 77.6 },
+  { "code": "RN18", "name": "Punta Arenas (Chile)", "type": "Radionuklid", "lat": -53.1, "lng": -70.9 },
+  { "code": "RN19", "name": "Hanga Roa, Osterinsel (Chile)", "type": "Radionuklid", "lat": -27.1, "lng": -109.3 },
+  { "code": "RN23", "name": "Rarotonga (Cookinseln)", "type": "Radionuklid", "lat": -21.2, "lng": -159.8 },
+  { "code": "RN69", "name": "Halley (Antarktis)", "type": "Radionuklid", "lat": -76.0, "lng": -28.0 }
 ]
