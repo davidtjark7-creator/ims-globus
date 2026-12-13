@@ -277,5 +277,10 @@
   { "code": "RN50", "name": "Panama City (Panama)", "type": "Radionuklid", "lat": 9.0, "lng": -79.5 },
   { "code": "AS104", "name": "Eskdalemuir, Schottland (Großbritannien)", "type": "Seismisch", "lat": 55.3, "lng": -3.2 },
   { "code": "IS40", "name": "Keravat (Papua-Neuguinea)", "type": "Infraschall", "lat": -4.3, "lng": 152.01 },
-  { "code": "RN29", "name": "Réunion (Frankreich)", "type": "Radionuklid", "lat": -20.892, "lng": 55.529 }
+  { "code": "RN29", "name": "Réunion (Frankreich)", "type": "Radionuklid", "lat": -20.892, "lng": 55.529 },
+  { "code": "IS12", "name": "Bangui (Zentralafrikanische Republik)", "type": "Infraschall", "lat": 5.2, "lng": 18.4 },
+  { "code": "RN13", "name": "Edea (Kamerun)", "type": "Radionuklid", "lat": 3.8, "lng": 10.2 },
+  { "code": "RN30", "name": "Port-aux-Français, Kerguelen (Frankreich)", "type": "Radionuklid", "lat": -49.4, "lng": 70.3 },
+  { "code": "AS74", "name": "Wadi Sarin (Oman)", "type": "Seismisch", "lat": 23.2, "lng": 58.6 },
+  { "code": "AS85", "name": "Arti (Russland)", "type": "Seismisch", "lat": 56.4, "lng": 58.6 }
 ]
