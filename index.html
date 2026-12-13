@@ -174,7 +174,7 @@
     <button class="region-btn" onclick="flyToRegion(5, 20, 1.9)">Afrika</button>
     <button class="region-btn" onclick="flyToRegion(42, -100, 1.9)">Nordamerika</button>
     <button class="region-btn" onclick="flyToRegion(-18, -60, 1.9)">Südamerika</button>
-    <button class="region-btn" onclick="resetGlobe()" title="Ansicht zurücksetzen & Rotation starten">↻ Übersicht</button>
+    <button class="region-btn" onclick="resetGlobe()" title="Ansicht zurücksetzen & Rotation starten (Taste R)">↻ Übersicht (R)</button>
     <button class="region-btn" onclick="toggleHUD()" title="Präsentations-Modus: Alle Menüs ausblenden (Taste H)">👁️ Fokus (H)</button>
     <button class="region-btn tour-btn" onclick="startTour()">▶ Auto-Führung</button>
     <button class="region-btn sim-btn" onclick="startSimulation()">⚡ Detektion simulieren</button>
@@ -493,6 +493,10 @@
     world.controls().autoRotateSpeed = 0.4;
     world.controls().addEventListener('start', () => { world.controls().autoRotate = false; });
 
+    function toggleAutoRotate() {
+      world.controls().autoRotate = !world.controls().autoRotate;
+    }
+
     function syncOverlaysWithHUD() {
       document.getElementById('info-panel').style.display =
         hudVisible && selectedStation ? 'block' : 'none';
@@ -512,8 +516,14 @@
 
     document.addEventListener('keydown', e => {
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-      if (e.key.toLowerCase() === 'h') {
+      const key = e.key.toLowerCase();
+      if (key === 'h') {
         toggleHUD();
+      } else if (key === 'r') {
+        resetGlobe();
+      } else if (e.code === 'Space' || key === ' ') {
+        e.preventDefault();
+        toggleAutoRotate();
       }
     });
 
