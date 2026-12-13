@@ -274,5 +274,8 @@
   { "code": "IS50", "name": "Ascension (Großbritannien)", "type": "Infraschall", "lat": -7.9, "lng": -14.4 },
   { "code": "IS51", "name": "Bermuda (Großbritannien)", "type": "Infraschall", "lat": 32.3, "lng": -64.7 },
   { "code": "RN49", "name": "Spitsbergen (Norwegen)", "type": "Radionuklid", "lat": 78.2, "lng": 15.4 },
-  { "code": "RN50", "name": "Panama City (Panama)", "type": "Radionuklid", "lat": 9.0, "lng": -79.5 }
+  { "code": "RN50", "name": "Panama City (Panama)", "type": "Radionuklid", "lat": 9.0, "lng": -79.5 },
+  { "code": "AS104", "name": "Eskdalemuir, Schottland (Großbritannien)", "type": "Seismisch", "lat": 55.3, "lng": -3.2 },
+  { "code": "IS40", "name": "Keravat (Papua-Neuguinea)", "type": "Infraschall", "lat": -4.3, "lng": 152.01 },
+  { "code": "RN29", "name": "Réunion (Frankreich)", "type": "Radionuklid", "lat": -20.892, "lng": 55.529 }
 ]
