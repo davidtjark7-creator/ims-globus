@@ -286,5 +286,11 @@
   { "code": "AS75", "name": "Port Moresby (Papua-Neuguinea)", "type": "Seismisch", "lat": -9.4, "lng": 147.2 },
   { "code": "AS77", "name": "Atahualpa (Peru)", "type": "Seismisch", "lat": -7.0, "lng": -78.4 },
   { "code": "AS93", "name": "Magadan (Russland)", "type": "Seismisch", "lat": 59.58, "lng": 150.78 },
-  { "code": "AS100", "name": "Colombo (Sri Lanka)", "type": "Seismisch", "lat": 6.9, "lng": 79.9 }
+  { "code": "AS100", "name": "Colombo (Sri Lanka)", "type": "Seismisch", "lat": 6.9, "lng": 79.9 },
+  { "code": "AS19", "name": "Limon Verde (Chile)", "type": "Seismisch", "lat": -22.6, "lng": -68.9 },
+  { "code": "AS22", "name": "Sheshan (China)", "type": "Seismisch", "lat": 31.1, "lng": 121.2 },
+  { "code": "AS32", "name": "Port Laguerre, Neukaledonien (Frankreich)", "type": "Seismisch", "lat": -22.1, "lng": 166.3 },
+  { "code": "AS33", "name": "Kourou, Französisch-Guayana (Frankreich)", "type": "Seismisch", "lat": 5.2, "lng": -52.7 },
+  { "code": "AS46", "name": "Kerman (Iran)", "type": "Seismisch", "lat": 30.3, "lng": 57.1 },
+  { "code": "AS47", "name": "Masjed-e-Soleyman (Iran)", "type": "Seismisch", "lat": 31.9, "lng": 49.3 }
 ]
