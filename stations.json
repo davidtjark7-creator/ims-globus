@@ -245,5 +245,11 @@
   { "code": "RN18", "name": "Punta Arenas (Chile)", "type": "Radionuklid", "lat": -53.1, "lng": -70.9 },
   { "code": "RN19", "name": "Hanga Roa, Osterinsel (Chile)", "type": "Radionuklid", "lat": -27.1, "lng": -109.3 },
   { "code": "RN23", "name": "Rarotonga (Cookinseln)", "type": "Radionuklid", "lat": -21.2, "lng": -159.8 },
-  { "code": "RN69", "name": "Halley (Antarktis)", "type": "Radionuklid", "lat": -76.0, "lng": -28.0 }
+  { "code": "RN69", "name": "Halley (Antarktis)", "type": "Radionuklid", "lat": -76.0, "lng": -28.0 },
+  { "code": "IS33", "name": "Antananarivo (Madagaskar)", "type": "Infraschall", "lat": -19.0, "lng": 47.3 },
+  { "code": "IS52", "name": "Diego Garcia / Chagos-Archipel (Großbritannien)", "type": "Infraschall", "lat": -7.38, "lng": 72.48 },
+  { "code": "IS60", "name": "Wake Island (USA)", "type": "Infraschall", "lat": 19.29, "lng": 166.61 },
+  { "code": "RN28", "name": "Pointe-à-Pitre, Guadeloupe (Frankreich)", "type": "Radionuklid", "lat": 16.3, "lng": -61.5 },
+  { "code": "RN66", "name": "Diego Garcia / Chagos-Archipel (Großbritannien)", "type": "Radionuklid", "lat": -7.3, "lng": 72.4 },
+  { "code": "RN67", "name": "St. Helena (Großbritannien)", "type": "Radionuklid", "lat": -15.9, "lng": -5.7 }
 ]
