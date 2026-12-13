@@ -270,5 +270,9 @@
   { "code": "PS07", "name": "Brasília (Brasilien)", "type": "Seismisch", "lat": -15.642, "lng": -48.015 },
   { "code": "PS08", "name": "Lac du Bonnet, Manitoba (Kanada)", "type": "Seismisch", "lat": 50.250, "lng": -95.875 },
   { "code": "AS06", "name": "Narrogin, Western Australia (Australien)", "type": "Seismisch", "lat": -32.927, "lng": 117.239 },
-  { "code": "AS17", "name": "Inuvik, Northwest Territories (Kanada)", "type": "Seismisch", "lat": 68.307, "lng": -133.520 }
+  { "code": "AS17", "name": "Inuvik, Northwest Territories (Kanada)", "type": "Seismisch", "lat": 68.307, "lng": -133.520 },
+  { "code": "IS50", "name": "Ascension (Großbritannien)", "type": "Infraschall", "lat": -7.9, "lng": -14.4 },
+  { "code": "IS51", "name": "Bermuda (Großbritannien)", "type": "Infraschall", "lat": 32.3, "lng": -64.7 },
+  { "code": "RN49", "name": "Spitsbergen (Norwegen)", "type": "Radionuklid", "lat": 78.2, "lng": 15.4 },
+  { "code": "RN50", "name": "Panama City (Panama)", "type": "Radionuklid", "lat": 9.0, "lng": -79.5 }
 ]
