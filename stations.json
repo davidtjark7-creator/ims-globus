@@ -254,5 +254,12 @@
   { "code": "RN67", "name": "St. Helena (Großbritannien)", "type": "Radionuklid", "lat": -15.9, "lng": -5.7 },
   { "code": "AS83", "name": "Kislovodsk (Russland)", "type": "Seismisch", "lat": 44.0, "lng": 42.7 },
   { "code": "IS54", "name": "Siple Station (Antarktis, USA)", "type": "Infraschall", "lat": -75.5, "lng": -83.6 },
-  { "code": "RN32", "name": "Dumont d'Urville (Antarktis, Frankreich)", "type": "Radionuklid", "lat": -66.7, "lng": 140.0 }
+  { "code": "RN32", "name": "Dumont d'Urville (Antarktis, Frankreich)", "type": "Radionuklid", "lat": -66.7, "lng": 140.0 },
+  { "code": "IS16", "name": "Kunming (China)", "type": "Infraschall", "lat": 25.3, "lng": 102.7 },
+  { "code": "IS36", "name": "Chatham Island (Neuseeland)", "type": "Infraschall", "lat": -43.9, "lng": -176.5 },
+  { "code": "RN34", "name": "Reykjavik (Island)", "type": "Radionuklid", "lat": 64.1, "lng": -21.9 },
+  { "code": "RN39", "name": "Kiritimati (Kiribati)", "type": "Radionuklid", "lat": 2.0, "lng": -157.4 },
+  { "code": "RN56", "name": "Peleduy (Russland)", "type": "Radionuklid", "lat": 59.6, "lng": 112.6 },
+  { "code": "RN73", "name": "Palmer Station (Antarktis, USA)", "type": "Radionuklid", "lat": -64.8, "lng": -64.1 },
+  { "code": "RN78", "name": "Midway Islands (USA)", "type": "Radionuklid", "lat": 28.2, "lng": -177.4 }
 ]
