@@ -302,7 +302,6 @@
       { code: "PS10", name: "SCHQ (Schefferville, Kanada)", type: "Seismisch", lat: 54.832, lng: -66.834 },
       { code: "PS11", name: "ULM (Lac du Bonnet, Kanada)", type: "Seismisch", lat: 50.250, lng: -95.875 },
       { code: "AS16", name: "INK (Inuvik, Kanada)", type: "Seismisch", lat: 68.307, lng: -133.520 },
-      { code: "AS36_GL", name: "SFJD (Kangerlussuaq, Grönland)", type: "Seismisch", lat: 66.996, lng: -50.621 },
       { code: "AS61", name: "TEIG (Tepich, Yucatán, Mexiko)", type: "Seismisch", lat: 20.226, lng: -88.276 },
       { code: "PS06", name: "BDFB (Brasília, Brasilien)", type: "Seismisch", lat: -15.642, lng: -48.015 },
       { code: "AS11", name: "RCBR (Riachuelo, Brasilien)", type: "Seismisch", lat: -5.827, lng: -35.901 },
@@ -325,8 +324,6 @@
       { code: "AS30", name: "FURI (Mount Furi, Äthiopien)", type: "Seismisch", lat: 8.895, lng: 38.680 },
       { code: "PS49", name: "VNDA (Vanda, Antarktis)", type: "Seismisch", lat: -77.514, lng: 161.846 },
       { code: "PS50", name: "MAW (Mawson, Antarktis)", type: "Seismisch", lat: -67.604, lng: 62.871 },
-      { code: "AS34_AQ", name: "PMSA (Palmer Station, Antarktis)", type: "Seismisch", lat: -64.774, lng: -64.049 },
-      // Zusätzliche bestätigte Seismik-Stationen (AS / PS)
       { code: "AS03", name: "GNI (Garni, Armenien)", type: "Seismisch", lat: 40.114, lng: 44.739 },
       { code: "AS07", name: "CHT (Bariadhala, Chittagong, Bangladesch)", type: "Seismisch", lat: 22.369, lng: 91.903 },
       { code: "AS09", name: "LBTB (Lobatse, Botswana)", type: "Seismisch", lat: -25.015, lng: 25.597 },
@@ -339,7 +336,6 @@
       { code: "AS68", name: "EVN (Everest, Nepal)", type: "Seismisch", lat: 27.958, lng: 86.820 },
       { code: "PS29", name: "PARI (Pari, Pakistan)", type: "Seismisch", lat: 33.720, lng: 73.250 },
       { code: "PS30", name: "VFL (Villa Florida, Paraguay)", type: "Seismisch", lat: -26.380, lng: -57.150 },
-      { code: "PS38_SA", name: "HLB (Haleban, Saudi-Arabien)", type: "Seismisch", lat: 23.510, lng: 44.360 },
 
       // HYDROAKUSTISCH (Blau)
       { code: "HA01", name: "Cape Leeuwin (Australien)", type: "Hydroakustisch", lat: -34.893, lng: 114.154 },
@@ -497,25 +493,21 @@
     world.controls().autoRotateSpeed = 0.4;
     world.controls().addEventListener('start', () => { world.controls().autoRotate = false; });
 
+    function syncOverlaysWithHUD() {
+      document.getElementById('info-panel').style.display =
+        hudVisible && selectedStation ? 'block' : 'none';
+      document.getElementById('sim-box').style.display =
+        hudVisible && (simTimers.length > 0 || world.ringsData().length > 0) ? 'block' : 'none';
+      document.getElementById('tour-box').style.display =
+        hudVisible && tourTimers.length > 0 ? 'block' : 'none';
+    }
+
     function toggleHUD() {
       hudVisible = !hudVisible;
       document.getElementById('regions').style.display = hudVisible ? 'flex' : 'none';
       document.getElementById('panel').style.display = hudVisible ? 'block' : 'none';
-      if (!hudVisible) {
-        document.getElementById('info-panel').style.display = 'none';
-        document.getElementById('sim-box').style.display = 'none';
-        document.getElementById('tour-box').style.display = 'none';
-        document.getElementById('hud-restore').style.display = 'block';
-      } else {
-        document.getElementById('hud-restore').style.display = 'none';
-        if (selectedStation) document.getElementById('info-panel').style.display = 'block';
-        if (simTimers.length > 0 || world.ringsData().length > 0) {
-          document.getElementById('sim-box').style.display = 'block';
-        }
-        if (tourTimers.length > 0) {
-          document.getElementById('tour-box').style.display = 'block';
-        }
-      }
+      document.getElementById('hud-restore').style.display = hudVisible ? 'none' : 'block';
+      syncOverlaysWithHUD();
     }
 
     document.addEventListener('keydown', e => {
@@ -537,7 +529,7 @@
       document.getElementById('info-coords').textContent = `Lat: ${station.lat.toFixed(3)}° | Lng: ${station.lng.toFixed(3)}°`;
       document.getElementById('info-desc').textContent = descriptions[station.type] || "";
       panel.style.borderColor = col;
-      panel.style.display = 'block';
+      panel.style.display = hudVisible ? 'block' : 'none';
     }
 
     function closeInfoPanel() {
@@ -590,10 +582,11 @@
       });
     }
 
-    function updateGlobe() {
+    function updateGlobe(customStatusText = null) {
       const filtered = getFilteredStations();
       world.pointsData(filtered);
-      document.getElementById('count').textContent = `Angezeigt: ${filtered.length} von ${stations.length} Stationen`;
+      document.getElementById('count').textContent =
+        customStatusText || `Angezeigt: ${filtered.length} von ${stations.length} Stationen`;
     }
 
     function handleSearchKey(e) {
@@ -605,6 +598,9 @@
           world.controls().autoRotate = false;
           world.pointOfView({ lat: target.lat, lng: target.lng, altitude: 1.0 }, 1100);
           e.target.blur();
+        } else {
+          const q = e.target.value.trim();
+          updateGlobe(q ? `Kein Treffer für "${q}"` : `Angezeigt: 0 von ${stations.length} Stationen`);
         }
       }
     }
@@ -622,7 +618,7 @@
       stopTour();
       stopSimulation();
       world.controls().autoRotate = false;
-      document.getElementById('tour-box').style.display = 'block';
+      document.getElementById('tour-box').style.display = hudVisible ? 'block' : 'none';
 
       const stepDuration = 3800;
       tourCodes.forEach((code, idx) => {
@@ -654,12 +650,13 @@
     function startSimulation() {
       stopSimulation();
       stopTour();
+      document.getElementById('search').value = '';
       enableAllTypes();
       world.controls().autoRotate = false;
 
       const epicenter = { lat: 41.30, lng: 129.08 };
       world.pointOfView({ lat: 39.5, lng: 132.0, altitude: 1.45 }, 1200);
-      document.getElementById('sim-box').style.display = 'block';
+      document.getElementById('sim-box').style.display = hudVisible ? 'block' : 'none';
       world.ringsData([epicenter]);
 
       const seismicTargets = ["PS31", "PS22", "PS36", "PS12", "AS55", "PS25", "PS23"];
