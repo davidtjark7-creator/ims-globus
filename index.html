@@ -339,9 +339,26 @@
       { code: "PS18", name: "Papeete, Tahiti (Französisch-Polynesien)", type: "Seismisch", lat: -17.600, lng: -149.600 },
       { code: "AS12", name: "Iqaluit, Nunavut (Kanada)", type: "Seismisch", lat: 63.700, lng: -68.500 },
       { code: "AS13", name: "Dease Lake, B.C. (Kanada)", type: "Seismisch", lat: 58.400, lng: -130.000 },
+      { code: "AS14", name: "Sadowa, Ontario (Kanada)", type: "Seismisch", lat: 44.800, lng: -79.100 },
       { code: "AS15", name: "Bella Bella, B.C. (Kanada)", type: "Seismisch", lat: 52.200, lng: -128.100 },
+      { code: "AS31", name: "Monasavu, Viti Levu (Fidschi)", type: "Seismisch", lat: -17.700, lng: 178.100 },
+      { code: "AS32", name: "Mont Dzumac, Neukaledonien (Frankreich)", type: "Seismisch", lat: -22.100, lng: 166.400 },
+      { code: "AS33", name: "Montagne des Pères, Französisch-Guayana (Frankreich)", type: "Seismisch", lat: 5.100, lng: -52.600 },
       { code: "AS40", name: "Lembang, Jawa Barat (Indonesien)", type: "Seismisch", lat: -6.800, lng: 107.600 },
+      { code: "AS41", name: "Jayapura, Papua (Indonesien)", type: "Seismisch", lat: -2.500, lng: 140.700 },
       { code: "AS42", name: "Sorong, Papua Barat (Indonesien)", type: "Seismisch", lat: -0.900, lng: 131.300 },
+      { code: "PS21", name: "Teheran (Iran)", type: "Seismisch", lat: 35.900, lng: 51.100 },
+      { code: "AS01", name: "Coronel Fontana (Argentinien)", type: "Seismisch", lat: -31.600, lng: -68.200 },
+      { code: "AS08", name: "San Ignacio (Bolivien)", type: "Seismisch", lat: -16.000, lng: -61.100 },
+      { code: "AS10", name: "Pitinga (Brasilien)", type: "Seismisch", lat: -0.700, lng: -60.000 },
+      { code: "AS27", name: "Sondre Stromfjord (Grönland, Dänemark)", type: "Seismisch", lat: 67.000, lng: -50.600 },
+      { code: "AS50", name: "Valguarnera, Sizilien (Italien)", type: "Seismisch", lat: 37.500, lng: 14.400 },
+      { code: "AS51", name: "Ohita, Kyushu (Japan)", type: "Seismisch", lat: 33.100, lng: 130.900 },
+      { code: "AS52", name: "Kunigami, Okinawa (Japan)", type: "Seismisch", lat: 26.800, lng: 128.300 },
+      { code: "AS53", name: "Hachijojima, Izu-Inseln (Japan)", type: "Seismisch", lat: 33.100, lng: 139.800 },
+      { code: "AS54", name: "Kamikawa-asahi, Hokkaido (Japan)", type: "Seismisch", lat: 43.800, lng: 142.600 },
+      { code: "AS65", name: "La Paz, Baja California Sur (Mexiko)", type: "Seismisch", lat: 24.100, lng: -110.300 },
+      { code: "AS66", name: "Midelt (Marokko)", type: "Seismisch", lat: 32.800, lng: -4.600 },
 
       // HYDROAKUSTISCH (Blau)
       { code: "HA01", name: "Cape Leeuwin (Australien)", type: "Hydroakustisch", lat: -34.893, lng: 114.154 },
@@ -565,9 +582,9 @@
     }
 
     function resetGlobe() {
-      stopSimulation();
-      stopTour();
-      closeInfoPanel();
+      if (simTimers.length > 0 || world.ringsData().length > 0) stopSimulation();
+      if (tourTimers.length > 0) stopTour();
+      if (selectedStation) closeInfoPanel();
       world.pointOfView({ lat: 20, lng: 10, altitude: 2.3 }, 1200);
       world.controls().autoRotate = true;
     }
@@ -631,8 +648,8 @@
     const tourCodes = ["PS19", "HA08", "IS26", "RN33"];
 
     function startTour() {
-      stopTour();
-      stopSimulation();
+      if (tourTimers.length > 0) stopTour();
+      if (simTimers.length > 0 || world.ringsData().length > 0) stopSimulation();
       world.controls().autoRotate = false;
       document.getElementById('tour-box').style.display = hudVisible ? 'block' : 'none';
 
@@ -664,8 +681,8 @@
     let simTimers = [];
 
     function startSimulation() {
-      stopSimulation();
-      stopTour();
+      if (simTimers.length > 0 || world.ringsData().length > 0) stopSimulation();
+      if (tourTimers.length > 0) stopTour();
       document.getElementById('search').value = '';
       enableAllTypes();
       world.controls().autoRotate = false;
