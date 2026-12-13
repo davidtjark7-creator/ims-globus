@@ -255,7 +255,7 @@
       { code: "PS44", name: "EKA (Eskdalemuir, Großbritannien)", type: "Seismisch", lat: 55.333, lng: -3.159 },
       { code: "PS39", name: "ESDC (Sonseca, Spanien)", type: "Seismisch", lat: 39.676, lng: -3.962 },
       { code: "AS49", name: "AQU (L'Aquila, Italien)", type: "Seismisch", lat: 42.354, lng: 13.405 },
-      { code: "AS38", name: "IDI (Anogia, Kreta, Griechenland)", type: "Seismisch", lat: 35.288, lng: 24.890 },
+      { code: "AS36", name: "IDI (Anogia, Kreta, Griechenland)", type: "Seismisch", lat: 35.288, lng: 24.890 },
       { code: "AS82", name: "MLR (Muntele Rosu, Rumänien)", type: "Seismisch", lat: 45.492, lng: 25.944 },
       { code: "AS26", name: "VRAC (Vranov, Tschechien)", type: "Seismisch", lat: 49.308, lng: 16.593 },
       { code: "PS43", name: "BRTR (Keskin, Türkei)", type: "Seismisch", lat: 39.725, lng: 33.639 },
@@ -302,7 +302,7 @@
       { code: "PS10", name: "SCHQ (Schefferville, Kanada)", type: "Seismisch", lat: 54.832, lng: -66.834 },
       { code: "PS11", name: "ULM (Lac du Bonnet, Kanada)", type: "Seismisch", lat: 50.250, lng: -95.875 },
       { code: "AS16", name: "INK (Inuvik, Kanada)", type: "Seismisch", lat: 68.307, lng: -133.520 },
-      { code: "AS36", name: "SFJD (Kangerlussuaq, Grönland)", type: "Seismisch", lat: 66.996, lng: -50.621 },
+      { code: "AS36_GL", name: "SFJD (Kangerlussuaq, Grönland)", type: "Seismisch", lat: 66.996, lng: -50.621 },
       { code: "AS61", name: "TEIG (Tepich, Yucatán, Mexiko)", type: "Seismisch", lat: 20.226, lng: -88.276 },
       { code: "PS06", name: "BDFB (Brasília, Brasilien)", type: "Seismisch", lat: -15.642, lng: -48.015 },
       { code: "AS11", name: "RCBR (Riachuelo, Brasilien)", type: "Seismisch", lat: -5.827, lng: -35.901 },
@@ -325,7 +325,7 @@
       { code: "AS30", name: "FURI (Mount Furi, Äthiopien)", type: "Seismisch", lat: 8.895, lng: 38.680 },
       { code: "PS49", name: "VNDA (Vanda, Antarktis)", type: "Seismisch", lat: -77.514, lng: 161.846 },
       { code: "PS50", name: "MAW (Mawson, Antarktis)", type: "Seismisch", lat: -67.604, lng: 62.871 },
-      { code: "AS34", name: "PMSA (Palmer Station, Antarktis)", type: "Seismisch", lat: -64.774, lng: -64.049 },
+      { code: "AS34_AQ", name: "PMSA (Palmer Station, Antarktis)", type: "Seismisch", lat: -64.774, lng: -64.049 },
       // Zusätzliche bestätigte Seismik-Stationen (AS / PS)
       { code: "AS03", name: "GNI (Garni, Armenien)", type: "Seismisch", lat: 40.114, lng: 44.739 },
       { code: "AS07", name: "CHT (Bariadhala, Chittagong, Bangladesch)", type: "Seismisch", lat: 22.369, lng: 91.903 },
@@ -339,7 +339,7 @@
       { code: "AS68", name: "EVN (Everest, Nepal)", type: "Seismisch", lat: 27.958, lng: 86.820 },
       { code: "PS29", name: "PARI (Pari, Pakistan)", type: "Seismisch", lat: 33.720, lng: 73.250 },
       { code: "PS30", name: "VFL (Villa Florida, Paraguay)", type: "Seismisch", lat: -26.380, lng: -57.150 },
-      { code: "PS38", name: "HLB (Haleban, Saudi-Arabien)", type: "Seismisch", lat: 23.510, lng: 44.360 },
+      { code: "PS38_SA", name: "HLB (Haleban, Saudi-Arabien)", type: "Seismisch", lat: 23.510, lng: 44.360 },
 
       // HYDROAKUSTISCH (Blau)
       { code: "HA01", name: "Cape Leeuwin (Australien)", type: "Hydroakustisch", lat: -34.893, lng: 114.154 },
@@ -444,7 +444,6 @@
       { code: "RN68", name: "Tristan da Cunha (Südatlantik)", type: "Radionuklid", lat: -37.067, lng: -12.317 },
       { code: "RN31", name: "Réunion (Indischer Ozean)", type: "Radionuklid", lat: -20.892, lng: 55.529 },
       { code: "RN08", name: "Mawson (Antarktis)", type: "Radionuklid", lat: -67.604, lng: 62.871 },
-      // Zusätzliche bestätigte Radionuklid-Station
       { code: "RN40", name: "Kuwait-Stadt (Kuwait)", type: "Radionuklid", lat: 29.375, lng: 47.977 }
     ];
 
@@ -464,7 +463,8 @@
 
     let selectedStation = null;
     let hudVisible = true;
-    const activeTypes = new Set(["Seismisch", "Hydroakustisch", "Infraschall", "Radionuklid"]);
+    const allTypes = ["Seismisch", "Hydroakustisch", "Infraschall", "Radionuklid"];
+    const activeTypes = new Set(allTypes);
 
     const world = Globe()(document.getElementById('globeViz'))
       .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
@@ -575,6 +575,12 @@
       updateGlobe();
     }
 
+    function enableAllTypes() {
+      allTypes.forEach(t => activeTypes.add(t));
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('off'));
+      updateGlobe();
+    }
+
     function getFilteredStations() {
       const q = document.getElementById('search').value.trim().toLowerCase();
       return stations.filter(s => {
@@ -603,7 +609,7 @@
       }
     }
 
-    ["Seismisch", "Hydroakustisch", "Infraschall", "Radionuklid"].forEach(t => {
+    allTypes.forEach(t => {
       const el = document.getElementById('c-' + t);
       if (el) el.textContent = stations.filter(s => s.type === t).length;
     });
@@ -648,6 +654,7 @@
     function startSimulation() {
       stopSimulation();
       stopTour();
+      enableAllTypes();
       world.controls().autoRotate = false;
 
       const epicenter = { lat: 41.30, lng: 129.08 };
