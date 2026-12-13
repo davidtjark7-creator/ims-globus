@@ -25,11 +25,34 @@
       background: rgba(0,0,0,0.5); color: #fff; font-size: 12px;
     }
     #count { margin-top: 8px; font-size: 11px; color: #b8c4d9; }
+
+    #regions {
+      position: absolute; top: 16px; right: 16px;
+      display: flex; flex-wrap: wrap; gap: 6px; max-width: 340px;
+      justify-content: flex-end; z-index: 10;
+    }
+    .region-btn {
+      background: rgba(10, 15, 30, 0.88);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff; padding: 6px 10px; border-radius: 6px;
+      cursor: pointer; font-size: 12px;
+    }
+    .region-btn:hover {
+      background: rgba(35, 55, 95, 0.95);
+      border-color: rgba(255,255,255,0.5);
+    }
   </style>
   <script src="https://unpkg.com/globe.gl"></script>
 </head>
 <body>
   <div id="globeViz"></div>
+
+  <div id="regions">
+    <button class="region-btn" onclick="flyToRegion(50, 15, 1.8)">Europa</button>
+    <button class="region-btn" onclick="flyToRegion(35, 105, 1.9)">Asien</button>
+    <button class="region-btn" onclick="flyToRegion(10, -150, 2.2)">Pazifik</button>
+    <button class="region-btn" onclick="flyToRegion(-75, 45, 2.1)">Antarktis</button>
+  </div>
 
   <div id="panel">
     <h3>CTBTO – IMS Stationen</h3>
@@ -207,6 +230,11 @@
     world.controls().autoRotate = true;
     world.controls().autoRotateSpeed = 0.4;
     world.controls().addEventListener('start', () => { world.controls().autoRotate = false; });
+
+    function flyToRegion(lat, lng, altitude) {
+      world.controls().autoRotate = false;
+      world.pointOfView({ lat, lng, altitude }, 1200);
+    }
 
     function toggleType(type, btn) {
       if (activeTypes.has(type)) {
