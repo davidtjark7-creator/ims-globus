@@ -209,7 +209,7 @@ background: rgba(255,255,255,0.05); border-left: 3px solid #555; opacity: 0.35; 
 const allTypes = ["Seismisch", "Hydroakustisch", "Infraschall", "Radionuklid"];
 const activeTypes = new Set(allTypes);
 const colors = { Seismisch: "#ff4d4d", Hydroakustisch: "#00d4ff", Infraschall: "#ffd166", Radionuklid: "#06d6a0" };
-// Notfall-Datensatz (kompakter Fallback, falls stations.json offline/blockiert ist)
+const colorRgb = { Seismisch: "255, 77, 77", Hydroakustisch: "0, 212, 255", Infraschall: "255, 209, 102", Radionuklid: "6, 214, 160" };
 const FALLBACK_STATIONS = [
 { code: "PS19", name: "Black Forest (GER)", type: "Seismisch", lat: 48.55, lng: 8.33 },
 { code: "HA08", name: "Wake Island (PAC)", type: "Hydroakustisch", lat: 19.28, lng: 166.65 },
@@ -304,8 +304,8 @@ quizItems: [
 }
 };
 let lang = "de", stations = [], usingFallback = false, selectedStation = null, hudVisible = true;
-let activeScenario = "test", activeRingRgb = "255, 77, 77", quizIndex = 0;
-let simTimers = [], simPaused = false, simSpeed = 1, simElapsed = 0, simLastTick = 0, simRunning = false;
+let activeScenario = "test", simEpicenter = null, quizIndex = 0;
+let simPaused = false, simSpeed = 1, simElapsed = 0, simLastTick = 0, simRunning = false;
 const SIM_PHASES = [
 { t: 600, idx: 0, key: "seismic", col: "#ff4d4d", done: false },
 { t: 3000, idx: 1, key: "infrasound", col: "#ffd166", done: false },
@@ -315,6 +315,32 @@ let simRafId = null, simArcs = [], tourTimers = [];
 const tourCodes = ["PS19", "HA08", "IS26", "RN33"];
 const tDict = () => I18N[lang];
 const escapeHtml = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const isSelected = st => Boolean(selectedStation && st && st.code === selectedStation.code);
+function syncRings() {
+const rings = [];
+if (simEpicenter) {
+rings.push({
+lat: simEpicenter.lat, lng: simEpicenter.lng,
+rgb: activeScenario === "quake" ? "251, 191, 36" : "255, 77, 77",
+maxRadius: 12, speed: 4, repeat: 900
+});
+}
+if (selectedStation) {
+rings.push({
+lat: selectedStation.lat, lng: selectedStation.lng,
+rgb: colorRgb[selectedStation.type] || "255, 255, 255",
+maxRadius: 6, speed: 2.8, repeat: 700
+});
+}
+world.ringsData(rings);
+}
+function refreshSelectionVisuals() {
+world.pointRadius(d => isSelected(d) ? 0.72 : 0.34);
+world.pointAltitude(d => isSelected(d) ? 0.085 : 0.025);
+world.pointColor(d => isSelected(d) ? "#ffffff" : (colors[d.type] || "#ffffff"));
+world.labelsData(selectedStation ? [selectedStation] : []);
+syncRings();
+}
 function initStationCounts() {
 allTypes.forEach(t => { const el = document.getElementById("c-" + t); if (el) el.textContent = stations.filter(s => s.type === t).length; });
 }
@@ -357,7 +383,7 @@ document.getElementById("ans-nature").textContent = d.ansNature;
 document.getElementById("quiz-focus").textContent = d.focusBtn;
 document.getElementById("quiz-next").textContent = d.nextBtn;
 if (selectedStation) openInfoPanel(selectedStation);
-if (simRunning || world.ringsData().length) renderSimTexts();
+if (simRunning || simEpicenter) renderSimTexts();
 if (document.getElementById("quiz-box").style.display === "block") renderQuiz();
 }
 function toggleLanguage() { lang = lang === "de" ? "en" : "de"; applyLanguage(); updateGlobe(); }
@@ -365,17 +391,26 @@ const world = Globe()(document.getElementById("globeViz"))
 .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg")
 .bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png")
 .backgroundImageUrl("https://unpkg.com/three-globe/example/img/night-sky.png")
-.pointLat("lat").pointLng("lng").pointColor(d => colors[d.type] || "#ffffff")
-.pointAltitude(0.025).pointRadius(0.36)
+.pointLat("lat").pointLng("lng")
+.pointColor(d => isSelected(d) ? "#ffffff" : (colors[d.type] || "#ffffff"))
+.pointAltitude(d => isSelected(d) ? 0.085 : 0.025)
+.pointRadius(d => isSelected(d) ? 0.72 : 0.34)
 .pointLabel(d => `<div style="background:rgba(0,0,0,0.92);padding:6px 9px;border-radius:4px;border:1px solid ${colors[d.type]||"#fff"};"><b>${escapeHtml(d.code)}</b> – ${escapeHtml(d.name)}<br/>${escapeHtml(tDict().types[d.type]||d.type)}</div>`)
 .onPointClick(s => { if (!hudVisible) toggleHUD(); openInfoPanel(s); })
-.ringColor(() => t => `rgba(${activeRingRgb}, ${1 - t})`).ringMaxRadius(12).ringPropagationSpeed(4).ringRepeatPeriod(900)
+.labelLat("lat").labelLng("lng")
+.labelText(d => `${d.code} · ${d.name}`)
+.labelSize(1.25).labelDotRadius(0.45).labelAltitude(0.11)
+.labelColor(d => colors[d.type] || "#ffffff")
+.ringColor(d => t => `rgba(${d.rgb}, ${1 - t})`)
+.ringMaxRadius(d => d.maxRadius || 10)
+.ringPropagationSpeed(d => d.speed || 3)
+.ringRepeatPeriod(d => d.repeat || 800)
 .arcColor("color").arcDashLength(0.45).arcDashGap(0.2).arcDashAnimateTime(1400).arcStroke(0.65);
 world.controls().autoRotate = true; world.controls().autoRotateSpeed = 0.4;
 world.controls().addEventListener("start", () => { world.controls().autoRotate = false; });
 function syncOverlaysWithHUD() {
 document.getElementById("info-panel").style.display = hudVisible && selectedStation ? "block" : "none";
-document.getElementById("sim-box").style.display = hudVisible && (simRunning || world.ringsData().length) ? "block" : "none";
+document.getElementById("sim-box").style.display = hudVisible && (simRunning || simEpicenter) ? "block" : "none";
 document.getElementById("tour-box").style.display = hudVisible && tourTimers.length ? "block" : "none";
 }
 function toggleHUD() {
@@ -402,8 +437,9 @@ document.getElementById("info-type").style.color = col;
 document.getElementById("info-coords").textContent = `Lat: ${Number(st.lat).toFixed(3)}° | Lng: ${Number(st.lng).toFixed(3)}°`;
 document.getElementById("info-desc").textContent = d.desc[st.type] || "";
 p.style.borderColor = col; p.style.display = hudVisible ? "block" : "none";
+refreshSelectionVisuals();
 }
-function closeInfoPanel() { selectedStation = null; document.getElementById("info-panel").style.display = "none"; }
+function closeInfoPanel() { selectedStation = null; document.getElementById("info-panel").style.display = "none"; refreshSelectionVisuals(); }
 function zoomToSelectedStation() { if (selectedStation) { world.controls().autoRotate = false; world.pointOfView({ lat: selectedStation.lat, lng: selectedStation.lng, altitude: 0.9 }, 1100); } }
 function flyToRegion(lat, lng, altitude) { world.controls().autoRotate = false; world.pointOfView({ lat, lng, altitude }, 1200); }
 function resetGlobe() { stopSimulation(); stopTour(); closeQuiz(); closeInfoPanel(); world.pointOfView({ lat: 20, lng: 10, altitude: 2.3 }, 1200); world.controls().autoRotate = true; }
@@ -451,7 +487,6 @@ function startSimulation(key = activeScenario) {
 activeScenario = key === "quake" ? "quake" : "test";
 stopTour(); closeQuiz(); cancelAnimationFrame(simRafId);
 document.getElementById("search").value = ""; enableAllTypes(); world.controls().autoRotate = false;
-activeRingRgb = activeScenario === "quake" ? "251, 191, 36" : "255, 77, 77";
 const box = document.getElementById("sim-box");
 box.className = `hud-element ${activeScenario === "quake" ? "quake-mode" : ""}`.trim();
 document.querySelectorAll(".sim-switch-btn").forEach(b => b.classList.toggle("active", b.dataset.scenario === activeScenario));
@@ -461,17 +496,17 @@ SIM_PHASES.forEach(p => p.done = false);
 simArcs = []; simElapsed = 0; simPaused = false; simRunning = true; simLastTick = performance.now();
 document.getElementById("btn-pause").textContent = tDict().pause;
 renderSimTexts();
-const epi = activeScenario === "quake" ? { lat: 38.322, lng: 142.369 } : { lat: 41.30, lng: 129.08 };
+simEpicenter = activeScenario === "quake" ? { lat: 38.322, lng: 142.369 } : { lat: 41.30, lng: 129.08 };
 world.pointOfView(activeScenario === "quake" ? { lat: 37.5, lng: 140.0, altitude: 1.55 } : { lat: 39.5, lng: 132.0, altitude: 1.45 }, 1200);
 box.style.display = hudVisible ? "block" : "none";
-world.ringsData([epi]); world.arcsData([]);
+world.arcsData([]); syncRings();
 simRafId = requestAnimationFrame(tickSimulation);
 }
 function tickSimulation(now) {
 if (!simRunning) return;
 if (!simPaused) simElapsed += (now - simLastTick) * simSpeed;
 simLastTick = now;
-const epi = activeScenario === "quake" ? { lat: 38.322, lng: 142.369 } : { lat: 41.30, lng: 129.08 };
+const epi = simEpicenter || { lat: 41.30, lng: 129.08 };
 const targets = activeScenario === "quake"
 ? { seismic: ["PS22","PS31","PS23","PS12"], infrasound: ["IS30","IS44"], radionuclide: [] }
 : { seismic: ["PS31","PS22","PS36","PS12","AS55","PS25","PS23"], infrasound: ["IS30","IS45","IS44","IS34","IS53"], radionuclide: ["RN38","RN58","RN37","RN60","RN20"] };
@@ -489,7 +524,7 @@ if (simElapsed < 6200) simRafId = requestAnimationFrame(tickSimulation);
 }
 function toggleSimPause() { if (!simRunning) return; simPaused = !simPaused; simLastTick = performance.now(); document.getElementById("btn-pause").textContent = simPaused ? tDict().resume : tDict().pause; }
 function setSimSpeed(spd) { simSpeed = spd; document.querySelectorAll("[data-speed]").forEach(b => b.classList.toggle("active", Number(b.dataset.speed) === spd)); }
-function stopSimulation() { cancelAnimationFrame(simRafId); simRunning = false; simPaused = false; world.ringsData([]); world.arcsData([]); document.getElementById("sim-box").style.display = "none"; }
+function stopSimulation() { cancelAnimationFrame(simRafId); simRunning = false; simPaused = false; simEpicenter = null; world.arcsData([]); syncRings(); document.getElementById("sim-box").style.display = "none"; }
 function openQuiz() { stopSimulation(); stopTour(); quizIndex = 0; renderQuiz(); document.getElementById("quiz-box").style.display = "block"; }
 function closeQuiz() { document.getElementById("quiz-box").style.display = "none"; }
 function renderQuiz() { const item = tDict().quizItems[quizIndex]; document.getElementById("quiz-prompt").textContent = item.q; document.getElementById("quiz-feedback").textContent = ""; }
