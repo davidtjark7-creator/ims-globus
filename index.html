@@ -42,6 +42,7 @@ color: #fff; padding: 6px 10px; border-radius: 6px;
 cursor: pointer; font-size: 12px; transition: 0.2s;
 }
 .region-btn:hover { background: rgba(35, 55, 95, 0.95); border-color: rgba(255,255,255,0.5); }
+.region-btn:disabled { opacity: 0.4; cursor: default; }
 .tour-btn { background: rgba(37, 99, 235, 0.85); border: 1px solid #60a5fa; font-weight: bold; }
 .sim-btn { background: rgba(220, 38, 38, 0.85); border: 1px solid #ff6b6b; font-weight: bold; }
 .quake-btn { background: rgba(180, 83, 9, 0.88); border: 1px solid #fbbf24; font-weight: bold; }
@@ -129,12 +130,13 @@ background: rgba(255,255,255,0.05); border-left: 3px solid #555; opacity: 0.35; 
 <button class="region-btn" data-reg="af" onclick="flyToRegion(5, 20, 1.9)">Afrika</button>
 <button class="region-btn" data-reg="na" onclick="flyToRegion(42, -100, 1.9)">Nordamerika</button>
 <button class="region-btn" data-reg="sa" onclick="flyToRegion(-18, -60, 1.9)">Südamerika</button>
+<button class="region-btn" id="btn-back" onclick="goBackView()" disabled>↩ Zurück (Z)</button>
 <button class="region-btn" id="btn-reset" onclick="resetGlobe()">↻ Übersicht (R)</button>
 <button class="region-btn" id="btn-focus" onclick="toggleHUD()">👁️ Fokus (H)</button>
 <button class="region-btn tour-btn" id="btn-tour" onclick="startTour()">▶ Auto-Führung</button>
 <button class="region-btn sim-btn" id="btn-sim-test" onclick="startSimulation('test')">⚡ Test</button>
 <button class="region-btn quake-btn" id="btn-sim-quake" onclick="startSimulation('quake')">🌊 Erdbeben</button>
-<button class="region-btn quiz-btn" id="btn-quiz" onclick="openQuiz()">🎓 Quiz</button>
+<button class="region-btn quiz-btn" id="btn-quiz" onclick="toggleQuiz()">🎓 Quiz (Q)</button>
 <button class="region-btn lang-btn" id="btn-lang" onclick="toggleLanguage()">DE / EN</button>
 </div>
 <div id="info-panel" class="hud-element">
@@ -236,7 +238,7 @@ const FALLBACK_STATIONS = [
 const I18N = {
 de: {
 regions: { eu: "Europa", as: "Asien", pa: "Pazifik", an: "Antarktis", af: "Afrika", na: "Nordamerika", sa: "Südamerika" },
-reset: "↻ Übersicht (R)", focus: "👁️ Fokus (H)", tour: "▶ Auto-Führung", simTest: "⚡ Test", simQuake: "🌊 Erdbeben", quiz: "🎓 Quiz",
+back: "↩ Zurück (Z)", reset: "↻ Übersicht (R)", focus: "👁️ Fokus (H)", tour: "▶ Auto-Führung", simTest: "⚡ Test", simQuake: "🌊 Erdbeben", quiz: "🎓 Quiz (Q)",
 panelTitle: "CTBTO – IMS Stationen", search: "Station/Code suchen (Enter = Fokus)...",
 shown: (a, b) => `Angezeigt: ${a} von ${b} Stationen`, fallbackBadge: "Notfall-Datensatz aktiv (stations.json nicht erreichbar)",
 zoom: "🎯 Heranzoomen", pause: "⏸ Pause", resume: "▶ Weiter",
@@ -270,7 +272,7 @@ quizItems: [
 },
 en: {
 regions: { eu: "Europe", as: "Asia", pa: "Pacific", an: "Antarctica", af: "Africa", na: "North America", sa: "South America" },
-reset: "↻ Reset (R)", focus: "👁️ Focus (H)", tour: "▶ Auto Tour", simTest: "⚡ Test", simQuake: "🌊 Quake", quiz: "🎓 Quiz",
+back: "↩ Back (Z)", reset: "↻ Reset (R)", focus: "👁️ Focus (H)", tour: "▶ Auto Tour", simTest: "⚡ Test", simQuake: "🌊 Quake", quiz: "🎓 Quiz (Q)",
 panelTitle: "CTBTO – IMS Stations", search: "Search station/code (Enter = focus)...",
 shown: (a, b) => `Showing: ${a} of ${b} stations`, fallbackBadge: "Fallback dataset active (stations.json unreachable)",
 zoom: "🎯 Zoom in", pause: "⏸ Pause", resume: "▶ Resume",
@@ -304,7 +306,7 @@ quizItems: [
 }
 };
 let lang = "de", stations = [], usingFallback = false, selectedStation = null, hudVisible = true;
-let activeScenario = "test", simEpicenter = null, quizIndex = 0;
+let activeScenario = "test", simEpicenter = null, quizIndex = 0, lastView = null;
 let simPaused = false, simSpeed = 1, simElapsed = 0, simLastTick = 0, simRunning = false;
 const SIM_PHASES = [
 { t: 600, idx: 0, key: "seismic", col: "#ff4d4d", done: false },
@@ -316,6 +318,23 @@ const tourCodes = ["PS19", "HA08", "IS26", "RN33"];
 const tDict = () => I18N[lang];
 const escapeHtml = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const isSelected = st => Boolean(selectedStation && st && st.code === selectedStation.code);
+function updateBackButton() {
+const btn = document.getElementById("btn-back");
+if (btn) btn.disabled = !lastView;
+}
+function saveCurrentView() {
+const pov = world.pointOfView();
+lastView = { lat: pov.lat, lng: pov.lng, altitude: pov.altitude };
+updateBackButton();
+}
+function goBackView() {
+if (!lastView) return;
+const target = lastView;
+lastView = null;
+updateBackButton();
+world.controls().autoRotate = false;
+world.pointOfView(target, 1100);
+}
 function syncRings() {
 const rings = [];
 if (simEpicenter) {
@@ -362,6 +381,7 @@ function applyLanguage() {
 const d = tDict();
 document.documentElement.lang = lang;
 document.querySelectorAll("[data-reg]").forEach(b => { b.textContent = d.regions[b.dataset.reg]; });
+document.getElementById("btn-back").textContent = d.back;
 document.getElementById("btn-reset").textContent = d.reset;
 document.getElementById("btn-focus").textContent = d.focus;
 document.getElementById("btn-tour").textContent = d.tour;
@@ -423,7 +443,10 @@ syncOverlaysWithHUD();
 document.addEventListener("keydown", e => {
 if (document.activeElement && document.activeElement.tagName === "INPUT") return;
 const k = e.key.toLowerCase();
-if (k === "h") toggleHUD(); else if (k === "r") resetGlobe();
+if (k === "h") toggleHUD();
+else if (k === "r") resetGlobe();
+else if (k === "z") goBackView();
+else if (k === "q") toggleQuiz();
 else if (e.code === "Space") { e.preventDefault(); world.controls().autoRotate = !world.controls().autoRotate; }
 });
 function openInfoPanel(st) {
@@ -440,9 +463,9 @@ p.style.borderColor = col; p.style.display = hudVisible ? "block" : "none";
 refreshSelectionVisuals();
 }
 function closeInfoPanel() { selectedStation = null; document.getElementById("info-panel").style.display = "none"; refreshSelectionVisuals(); }
-function zoomToSelectedStation() { if (selectedStation) { world.controls().autoRotate = false; world.pointOfView({ lat: selectedStation.lat, lng: selectedStation.lng, altitude: 0.9 }, 1100); } }
-function flyToRegion(lat, lng, altitude) { world.controls().autoRotate = false; world.pointOfView({ lat, lng, altitude }, 1200); }
-function resetGlobe() { stopSimulation(); stopTour(); closeQuiz(); closeInfoPanel(); world.pointOfView({ lat: 20, lng: 10, altitude: 2.3 }, 1200); world.controls().autoRotate = true; }
+function zoomToSelectedStation() { if (selectedStation) { saveCurrentView(); world.controls().autoRotate = false; world.pointOfView({ lat: selectedStation.lat, lng: selectedStation.lng, altitude: 0.9 }, 1100); } }
+function flyToRegion(lat, lng, altitude) { saveCurrentView(); world.controls().autoRotate = false; world.pointOfView({ lat, lng, altitude }, 1200); }
+function resetGlobe() { stopSimulation(); stopTour(); closeQuiz(); closeInfoPanel(); lastView = null; updateBackButton(); world.pointOfView({ lat: 20, lng: 10, altitude: 2.3 }, 1200); world.controls().autoRotate = true; }
 function toggleType(type, btn) { activeTypes.has(type) ? (activeTypes.delete(type), btn.classList.add("off")) : (activeTypes.add(type), btn.classList.remove("off")); updateGlobe(); }
 function enableAllTypes() { allTypes.forEach(t => activeTypes.add(t)); document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("off")); updateGlobe(); }
 function getFilteredStations() {
@@ -453,11 +476,11 @@ function updateGlobe(custom = null) { const f = getFilteredStations(); world.poi
 function handleSearchKey(e) {
 if (e.key !== "Enter") return;
 const f = getFilteredStations();
-if (f.length) { openInfoPanel(f[0]); world.controls().autoRotate = false; world.pointOfView({ lat: f[0].lat, lng: f[0].lng, altitude: 1.0 }, 1100); e.target.blur(); }
+if (f.length) { saveCurrentView(); openInfoPanel(f[0]); world.controls().autoRotate = false; world.pointOfView({ lat: f[0].lat, lng: f[0].lng, altitude: 1.0 }, 1100); e.target.blur(); }
 else updateGlobe(`0 / ${stations.length}`);
 }
 function startTour() {
-if (!stations.length) return; stopSimulation(); stopTour(); closeQuiz();
+if (!stations.length) return; saveCurrentView(); stopSimulation(); stopTour(); closeQuiz();
 world.controls().autoRotate = false; document.getElementById("tour-box").style.display = hudVisible ? "block" : "none";
 let idx = 0;
 tourCodes.forEach(code => {
@@ -484,6 +507,7 @@ el.classList.toggle("active", wasActive);
 });
 }
 function startSimulation(key = activeScenario) {
+saveCurrentView();
 activeScenario = key === "quake" ? "quake" : "test";
 stopTour(); closeQuiz(); cancelAnimationFrame(simRafId);
 document.getElementById("search").value = ""; enableAllTypes(); world.controls().autoRotate = false;
@@ -525,11 +549,15 @@ if (simElapsed < 6200) simRafId = requestAnimationFrame(tickSimulation);
 function toggleSimPause() { if (!simRunning) return; simPaused = !simPaused; simLastTick = performance.now(); document.getElementById("btn-pause").textContent = simPaused ? tDict().resume : tDict().pause; }
 function setSimSpeed(spd) { simSpeed = spd; document.querySelectorAll("[data-speed]").forEach(b => b.classList.toggle("active", Number(b.dataset.speed) === spd)); }
 function stopSimulation() { cancelAnimationFrame(simRafId); simRunning = false; simPaused = false; simEpicenter = null; world.arcsData([]); syncRings(); document.getElementById("sim-box").style.display = "none"; }
-function openQuiz() { stopSimulation(); stopTour(); quizIndex = 0; renderQuiz(); document.getElementById("quiz-box").style.display = "block"; }
+function openQuiz() { stopSimulation(); stopTour(); if (!hudVisible) toggleHUD(); quizIndex = 0; renderQuiz(); document.getElementById("quiz-box").style.display = "block"; }
 function closeQuiz() { document.getElementById("quiz-box").style.display = "none"; }
+function toggleQuiz() {
+const box = document.getElementById("quiz-box");
+if (box.style.display === "block") closeQuiz(); else openQuiz();
+}
 function renderQuiz() { const item = tDict().quizItems[quizIndex]; document.getElementById("quiz-prompt").textContent = item.q; document.getElementById("quiz-feedback").textContent = ""; }
 function answerQuiz(choice) { const item = tDict().quizItems[quizIndex]; document.getElementById("quiz-feedback").textContent = choice === item.ans ? item.ok : item.no; }
-function focusQuizEvent() { const item = tDict().quizItems[quizIndex]; world.controls().autoRotate = false; world.pointOfView({ lat: item.lat, lng: item.lng, altitude: 1.5 }, 1100); }
+function focusQuizEvent() { const item = tDict().quizItems[quizIndex]; saveCurrentView(); world.controls().autoRotate = false; world.pointOfView({ lat: item.lat, lng: item.lng, altitude: 1.5 }, 1100); }
 function nextQuiz() { const len = tDict().quizItems.length; quizIndex = (quizIndex + 1) % len; renderQuiz(); }
 loadStations();
 </script>
