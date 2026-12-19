@@ -5,168 +5,395 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CTBTO IMS 3D-Globus</title>
   <style>
-    body { margin: 0; background: #000814; overflow: hidden; font-family: Arial, sans-serif; color: #fff; }
+    :root {
+      --color-seismisch: #ff4d4d;
+      --color-hydroakustisch: #00d4ff;
+      --color-infraschall: #ffd166;
+      --color-radionuklid: #06d6a0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #000814;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      color: #fff;
+    }
+
+    #globeViz {
+      width: 100vw;
+      height: 100vh;
+    }
+
     #panel {
-      position: absolute; bottom: 16px; left: 16px; background: rgba(10, 15, 30, 0.9);
-      padding: 12px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22);
-      font-size: 13px; min-width: 225px; z-index: 10; transition: opacity 0.25s ease;
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      background: rgba(10, 15, 30, 0.92);
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 13px;
+      min-width: 230px;
+      max-width: calc(100vw - 32px);
+      z-index: 10;
+      transition: opacity 0.25s ease;
     }
-    #panel h3 { margin: 0 0 8px 0; font-size: 14px; }
+
+    #panel h3 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+    }
+
     .filter-btn {
-      display: flex; align-items: center; justify-content: space-between;
-      width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
-      color: #fff; padding: 5px 8px; margin: 4px 0; border-radius: 5px; cursor: pointer; font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      padding: 5px 8px;
+      margin: 4px 0;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
     }
-    .filter-btn.off { opacity: 0.4; }
-    .left-group { display: flex; align-items: center; gap: 8px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .filter-btn[aria-pressed="false"] {
+      opacity: 0.42;
+    }
+
+    .left-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot[data-type="Seismisch"] { background: var(--color-seismisch); }
+    .dot[data-type="Hydroakustisch"] { background: var(--color-hydroakustisch); }
+    .dot[data-type="Infraschall"] { background: var(--color-infraschall); }
+    .dot[data-type="Radionuklid"] { background: var(--color-radionuklid); }
+
     #search {
-      width: 100%; box-sizing: border-box; margin-top: 8px; padding: 6px 8px;
-      border-radius: 5px; border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(0,0,0,0.5); color: #fff; font-size: 12px;
+      width: 100%;
+      margin-top: 8px;
+      padding: 6px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 12px;
     }
-    #count { margin-top: 8px; font-size: 11px; color: #b8c4d9; }
+
+    #count {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #b8c4d9;
+      line-height: 1.35;
+    }
+
+    #source-status {
+      margin-top: 6px;
+      font-size: 10px;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    #retry-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+
+    #retry-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
 
     #regions {
-      position: absolute; top: 16px; right: 16px;
-      display: flex; flex-wrap: wrap; gap: 6px; max-width: 560px;
-      justify-content: flex-end; z-index: 10; transition: opacity 0.25s ease;
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 580px;
+      justify-content: flex-end;
+      z-index: 10;
+      transition: opacity 0.25s ease;
     }
+
     .region-btn {
-      background: rgba(10, 15, 30, 0.88);
-      border: 1px solid rgba(255,255,255,0.25);
-      color: #fff; padding: 6px 10px; border-radius: 6px;
-      cursor: pointer; font-size: 12px; transition: 0.2s;
+      background: rgba(10, 15, 30, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: 0.2s;
     }
+
     .region-btn:hover {
       background: rgba(35, 55, 95, 0.95);
-      border-color: rgba(255,255,255,0.5);
+      border-color: rgba(255, 255, 255, 0.5);
     }
+
     .tour-btn {
-      background: rgba(37, 99, 235, 0.85);
+      background: rgba(37, 99, 235, 0.88);
       border: 1px solid #60a5fa;
       font-weight: bold;
     }
+
     .tour-btn:hover {
       background: rgba(59, 130, 246, 1);
     }
+
     .sim-btn {
-      background: rgba(220, 38, 38, 0.85);
+      background: rgba(220, 38, 38, 0.88);
       border: 1px solid #ff6b6b;
       font-weight: bold;
     }
+
     .sim-btn:hover {
       background: rgba(239, 68, 68, 1);
     }
 
-    /* Dezenter Hinweis im Fokus-Modus */
     #hud-restore {
       display: none;
-      position: absolute; top: 16px; right: 16px;
-      background: rgba(10, 15, 30, 0.65);
-      border: 1px solid rgba(255,255,255,0.2);
-      color: rgba(255,255,255,0.75);
-      padding: 6px 10px; border-radius: 6px;
-      cursor: pointer; font-size: 11px; z-index: 20;
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(10, 15, 30, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.85);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      z-index: 20;
     }
+
     #hud-restore:hover {
-      background: rgba(10, 15, 30, 0.95);
+      background: rgba(10, 15, 30, 0.96);
       color: #fff;
     }
 
-    /* Interaktives Stations-Info-Panel oben rechts */
     #info-panel {
       display: none;
-      position: absolute; top: 112px; right: 16px;
-      background: rgba(10, 15, 30, 0.94);
-      border: 1px solid rgba(255,255,255,0.28);
-      border-radius: 8px; padding: 14px 16px;
-      width: 300px; z-index: 10;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      position: absolute;
+      top: 124px;
+      right: 16px;
+      background: rgba(10, 15, 30, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 8px;
+      padding: 14px 16px;
+      width: 310px;
+      max-width: calc(100vw - 32px);
+      z-index: 12;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
+
     .info-header {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
       margin-bottom: 6px;
     }
+
     .info-code {
-      font-size: 11px; font-weight: bold; padding: 2px 7px;
-      border-radius: 4px; background: rgba(255,255,255,0.12); display: inline-block;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      display: inline-block;
     }
+
     #info-close {
-      background: none; border: none; color: #aaa; cursor: pointer;
-      font-size: 16px; line-height: 1; padding: 0;
+      background: none;
+      border: none;
+      color: #aaa;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 0;
     }
+
     #info-close:hover { color: #fff; }
     #info-name { margin: 4px 0 6px 0; font-size: 15px; font-weight: bold; }
     #info-type { font-size: 12px; font-weight: bold; margin-bottom: 8px; }
     #info-coords { font-size: 11px; color: #b8c4d9; margin-bottom: 10px; }
+
     #info-desc {
-      font-size: 12px; line-height: 1.45; color: #e2e8f0;
-      background: rgba(255,255,255,0.05); padding: 8px 10px; border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 8px 10px;
+      border-radius: 6px;
       margin-bottom: 10px;
     }
+
     #info-zoom {
-      width: 100%; background: rgba(59, 130, 246, 0.25);
-      border: 1px solid rgba(96, 165, 250, 0.6); color: #fff;
-      padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;
+      width: 100%;
+      background: rgba(59, 130, 246, 0.25);
+      border: 1px solid rgba(96, 165, 250, 0.6);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
     }
+
     #info-zoom:hover { background: rgba(59, 130, 246, 0.45); }
 
-    /* Auto-Führungs Box unten rechts */
-    #tour-box {
+    #tour-box, #sim-box {
       display: none;
-      position: absolute; bottom: 16px; right: 16px;
-      background: rgba(10, 15, 30, 0.94);
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      background: rgba(10, 15, 30, 0.95);
+      border-radius: 8px;
+      padding: 12px 15px;
+      width: 310px;
+      max-width: calc(100vw - 32px);
+      z-index: 12;
+    }
+
+    #tour-box {
       border: 1px solid #60a5fa;
-      border-radius: 8px; padding: 12px 15px;
-      width: 300px; z-index: 10;
       box-shadow: 0 0 20px rgba(59, 130, 246, 0.25);
     }
+
     #tour-box h4 {
-      margin: 0 0 6px 0; font-size: 13px; color: #93c5fd;
-      display: flex; justify-content: space-between; align-items: center;
+      margin: 0 0 6px 0;
+      font-size: 13px;
+      color: #93c5fd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
+
     #tour-close {
-      background: none; border: none; color: #aaa; cursor: pointer; font-size: 16px; padding: 0;
+      background: none;
+      border: none;
+      color: #aaa;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0;
     }
+
     #tour-close:hover { color: #fff; }
     #tour-status { font-size: 12px; color: #e2e8f0; line-height: 1.4; }
 
-    /* Simulations-Log Box unten rechts */
     #sim-box {
-      display: none;
-      position: absolute; bottom: 16px; right: 16px;
-      background: rgba(10, 15, 30, 0.94);
       border: 1px solid #ff4d4d;
-      border-radius: 8px; padding: 14px 16px;
-      width: 300px; z-index: 10;
       box-shadow: 0 0 20px rgba(255, 77, 77, 0.25);
     }
+
     #sim-box h4 {
-      margin: 0 0 6px 0; font-size: 14px; color: #ff6b6b;
-      display: flex; justify-content: space-between; align-items: center;
+      margin: 0 0 6px 0;
+      font-size: 14px;
+      color: #ff6b6b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
+
     #sim-close {
-      background: none; border: none; color: #aaa; cursor: pointer; font-size: 16px; padding: 0;
+      background: none;
+      border: none;
+      color: #aaa;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0;
     }
+
     #sim-close:hover { color: #fff; }
     .sim-meta { font-size: 11px; color: #b8c4d9; margin-bottom: 10px; }
+
     .sim-step {
-      font-size: 12px; margin: 6px 0; padding: 6px 8px;
-      border-radius: 5px; background: rgba(255,255,255,0.05);
-      border-left: 3px solid #555; opacity: 0.35; transition: all 0.4s ease;
+      font-size: 12px;
+      margin: 6px 0;
+      padding: 6px 8px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 3px solid #555;
+      opacity: 0.35;
+      transition: all 0.4s ease;
     }
-    .sim-step.active { opacity: 1; background: rgba(255,255,255,0.1); }
+
+    .sim-step.active {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
     .sim-step b { display: block; margin-bottom: 2px; }
+
+    @media (max-width: 900px) {
+      #regions {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        max-width: none;
+        justify-content: flex-start;
+      }
+
+      #info-panel {
+        top: auto;
+        bottom: 16px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+        max-width: none;
+        z-index: 15;
+      }
+
+      #panel {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        max-width: none;
+      }
+
+      #tour-box, #sim-box {
+        left: 10px;
+        right: 10px;
+        bottom: auto;
+        top: 140px;
+        width: auto;
+        max-width: none;
+      }
+    }
   </style>
-  <script src="https://unpkg.com/globe.gl"></script>
+  <!-- Gepinnte Version für reproduzierbares Verhalten -->
+  <script src="https://unpkg.com/globe.gl@2.32.7/dist/globe.gl.min.js"></script>
 </head>
 <body>
   <div id="globeViz"></div>
 
   <button id="hud-restore" onclick="toggleHUD()" title="Menüs wieder einblenden (Taste H)">👁️ UI einblenden (H)</button>
 
-  <div id="regions" class="hud-element">
+  <div id="regions">
     <button class="region-btn" onclick="flyToRegion(50, 15, 1.8)">Europa</button>
     <button class="region-btn" onclick="flyToRegion(35, 105, 1.9)">Asien</button>
     <button class="region-btn" onclick="flyToRegion(10, -150, 2.2)">Pazifik</button>
@@ -180,7 +407,7 @@
     <button class="region-btn sim-btn" onclick="startSimulation()">⚡ Detektion simulieren</button>
   </div>
 
-  <div id="info-panel" class="hud-element">
+  <div id="info-panel">
     <div class="info-header">
       <span class="info-code" id="info-code">CODE</span>
       <button id="info-close" onclick="closeInfoPanel()" title="Schließen">✕</button>
@@ -192,29 +419,33 @@
     <button id="info-zoom" onclick="zoomToSelectedStation()">🎯 Heranzoomen</button>
   </div>
 
-  <div id="panel" class="hud-element">
+  <div id="panel">
     <h3>CTBTO – IMS Stationen</h3>
-    <button class="filter-btn" data-type="Seismisch" onclick="toggleType('Seismisch', this)">
-      <span class="left-group"><span class="dot" style="background:#ff4d4d;"></span>Seismisch</span>
+    <button class="filter-btn" data-type="Seismisch" aria-pressed="true" onclick="toggleType('Seismisch', this)">
+      <span class="left-group"><span class="dot" data-type="Seismisch"></span>Seismisch</span>
       <span id="c-Seismisch">0</span>
     </button>
-    <button class="filter-btn" data-type="Hydroakustisch" onclick="toggleType('Hydroakustisch', this)">
-      <span class="left-group"><span class="dot" style="background:#00d4ff;"></span>Hydroakustisch</span>
+    <button class="filter-btn" data-type="Hydroakustisch" aria-pressed="true" onclick="toggleType('Hydroakustisch', this)">
+      <span class="left-group"><span class="dot" data-type="Hydroakustisch"></span>Hydroakustisch</span>
       <span id="c-Hydroakustisch">0</span>
     </button>
-    <button class="filter-btn" data-type="Infraschall" onclick="toggleType('Infraschall', this)">
-      <span class="left-group"><span class="dot" style="background:#ffd166;"></span>Infraschall</span>
+    <button class="filter-btn" data-type="Infraschall" aria-pressed="true" onclick="toggleType('Infraschall', this)">
+      <span class="left-group"><span class="dot" data-type="Infraschall"></span>Infraschall</span>
       <span id="c-Infraschall">0</span>
     </button>
-    <button class="filter-btn" data-type="Radionuklid" onclick="toggleType('Radionuklid', this)">
-      <span class="left-group"><span class="dot" style="background:#06d6a0;"></span>Radionuklid</span>
+    <button class="filter-btn" data-type="Radionuklid" aria-pressed="true" onclick="toggleType('Radionuklid', this)">
+      <span class="left-group"><span class="dot" data-type="Radionuklid"></span>Radionuklid</span>
       <span id="c-Radionuklid">0</span>
     </button>
     <input id="search" type="text" placeholder="Station/Code suchen (Enter = Fokus)..." oninput="updateGlobe()" onkeydown="handleSearchKey(event)" />
     <div id="count"></div>
+    <div id="source-status">
+      <span id="source-label">Quelle: stations.json</span>
+      <button id="retry-btn" type="button" onclick="loadStations()">Neu laden</button>
+    </div>
   </div>
 
-  <div id="tour-box" class="hud-element">
+  <div id="tour-box">
     <h4>
       <span>▶ 4-Stationen-Führung</span>
       <button id="tour-close" onclick="stopTour()" title="Führung beenden">✕</button>
@@ -222,53 +453,27 @@
     <div id="tour-status">Startet...</div>
   </div>
 
-  <div id="sim-box" class="hud-element">
+  <div id="sim-box">
     <h4>
       <span>⚠️ Event-Detektion (Simulation)</span>
       <button id="sim-close" onclick="stopSimulation()" title="Simulation beenden">✕</button>
     </h4>
-    <div class="sim-meta">Referenzszenario: Punggye-ri (41.30° N, 129.08° E)<br/>Unterirdischer Test – Multi-Technologie-Verifikation</div>
-    <div class="sim-step" id="step-1" style="border-left-color: #ff4d4d;">
+    <div class="sim-meta">Referenzszenario: Punggye-ri (41.30° N, 129.08° E)<br />Unterirdischer Test – Multi-Technologie-Verifikation</div>
+    <div class="sim-step" id="step-1" style="border-left-color: var(--color-seismisch);">
       <b>1. Seismische Wellen (T + 1–12 Min.)</b>
-      Erste P-Wellen erreichen PS31 (Südkorea), PS22 (Japan), PS36 (Russland) & PS12 (China).
+      Erste P-Wellen erreichen PS31 (Südkorea), PS22 (Japan), PS36 (Russland) &amp; PS12 (China).
     </div>
-    <div class="sim-step" id="step-2" style="border-left-color: #ffd166;">
+    <div class="sim-step" id="step-2" style="border-left-color: var(--color-infraschall);">
       <b>2. Infraschall (T + 30–180 Min.)</b>
-      Atmosphärische Druckwellen registriert an IS30 (Isumi), IS45 (Ussuriysk) & IS44 (Kamtschatka).
+      Atmosphärische Druckwellen registriert an IS30 (Isumi), IS45 (Ussuriysk) &amp; IS44 (Kamtschatka).
     </div>
-    <div class="sim-step" id="step-3" style="border-left-color: #06d6a0;">
+    <div class="sim-step" id="step-3" style="border-left-color: var(--color-radionuklid);">
       <b>3. Radionuklide (T + 12–72 Std.)</b>
-      Edelgase (z. B. Xenon-133) bestätigen nuklearen Ursprung an RN38 (Takasaki) & RN58 (Ussuriysk).
+      Edelgase (z. B. Xenon-133) bestätigen nuklearen Ursprung an RN38 (Takasaki) &amp; RN58 (Ussuriysk).
     </div>
   </div>
 
   <script>
-    
-     let stations = [];
-
-    function initStationCounts() {
-      allTypes.forEach(t => {
-        const el = document.getElementById('c-' + t);
-        if (el) el.textContent = stations.filter(s => s.type === t).length;
-      });
-    }
-
-    async function loadStations() {
-      try {
-        const response = await fetch('./stations.json');
-        if (!response.ok) {
-          throw new Error('HTTP ' + response.status);
-        }
-        stations = await response.json();
-        initStationCounts();
-        updateGlobe();
-      } catch (err) {
-        console.error('Fehler beim Laden von stations.json:', err);
-        updateGlobe('Fehler beim Laden von stations.json');
-      }
-    }
-  
-
     const colors = {
       "Seismisch": "#ff4d4d",
       "Hydroakustisch": "#00d4ff",
@@ -283,10 +488,15 @@
       "Radionuklid": "Filtert radioaktive Partikel und Edelgase (wie Xenon) aus der Luft. Liefert den eindeutigen Beweis für eine nukleare Kettenreaktion."
     };
 
-    let selectedStation = null;
-    let hudVisible = true;
     const allTypes = ["Seismisch", "Hydroakustisch", "Infraschall", "Radionuklid"];
     const activeTypes = new Set(allTypes);
+
+    let stations = [];
+    let selectedStation = null;
+    let hudVisible = true;
+    let simActive = false;
+    let tourTimers = [];
+    let simTimers = [];
 
     const world = Globe()(document.getElementById('globeViz'))
       .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
@@ -319,6 +529,50 @@
     world.controls().autoRotateSpeed = 0.4;
     world.controls().addEventListener('start', () => { world.controls().autoRotate = false; });
 
+    function initStationCounts() {
+      allTypes.forEach(t => {
+        const el = document.getElementById('c-' + t);
+        if (el) el.textContent = stations.filter(s => s.type === t).length;
+      });
+    }
+
+    function sanitizeStations(raw) {
+      if (!Array.isArray(raw)) throw new Error('JSON ist kein Array');
+      const seen = new Set();
+      return raw.filter(s => {
+        if (!s || typeof s.code !== 'string' || typeof s.name !== 'string') return false;
+        if (!allTypes.includes(s.type)) return false;
+        if (typeof s.lat !== 'number' || typeof s.lng !== 'number') return false;
+        if (s.lat < -90 || s.lat > 90 || s.lng < -180 || s.lng > 180) return false;
+        if (seen.has(s.code)) {
+          console.warn('Doppelter Stationscode übersprungen:', s.code);
+          return false;
+        }
+        seen.add(s.code);
+        return true;
+      });
+    }
+
+    async function loadStations() {
+      const sourceLabel = document.getElementById('source-label');
+      sourceLabel.textContent = 'Quelle: stations.json (lädt...)';
+      try {
+        const response = await fetch('./stations.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        stations = sanitizeStations(data);
+        sourceLabel.textContent = `Quelle: stations.json (${stations.length})`;
+        initStationCounts();
+        updateGlobe();
+      } catch (err) {
+        console.error('Fehler beim Laden von stations.json:', err);
+        stations = [];
+        initStationCounts();
+        sourceLabel.textContent = 'Fehler: stations.json nicht geladen';
+        updateGlobe('stations.json konnte nicht geladen werden (lokalen Server nutzen).');
+      }
+    }
+
     function toggleAutoRotate() {
       world.controls().autoRotate = !world.controls().autoRotate;
     }
@@ -327,7 +581,7 @@
       document.getElementById('info-panel').style.display =
         hudVisible && selectedStation ? 'block' : 'none';
       document.getElementById('sim-box').style.display =
-        hudVisible && (simTimers.length > 0 || world.ringsData().length > 0) ? 'block' : 'none';
+        hudVisible && simActive ? 'block' : 'none';
       document.getElementById('tour-box').style.display =
         hudVisible && tourTimers.length > 0 ? 'block' : 'none';
     }
@@ -385,7 +639,7 @@
     }
 
     function resetGlobe() {
-      if (simTimers.length > 0 || world.ringsData().length > 0) stopSimulation();
+      if (simActive) stopSimulation();
       if (tourTimers.length > 0) stopTour();
       if (selectedStation) closeInfoPanel();
       world.pointOfView({ lat: 20, lng: 10, altitude: 2.3 }, 1200);
@@ -395,17 +649,17 @@
     function toggleType(type, btn) {
       if (activeTypes.has(type)) {
         activeTypes.delete(type);
-        btn.classList.add('off');
+        btn.setAttribute('aria-pressed', 'false');
       } else {
         activeTypes.add(type);
-        btn.classList.remove('off');
+        btn.setAttribute('aria-pressed', 'true');
       }
       updateGlobe();
     }
 
     function enableAllTypes() {
       allTypes.forEach(t => activeTypes.add(t));
-      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('off'));
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.setAttribute('aria-pressed', 'true'));
       updateGlobe();
     }
 
@@ -441,21 +695,23 @@
       }
     }
 
-
     // --- 4-STATIONEN-AUTO-FÜHRUNG ---
-    let tourTimers = [];
     const tourCodes = ["PS19", "HA08", "IS26", "RN33"];
 
     function startTour() {
       if (tourTimers.length > 0) stopTour();
-      if (simTimers.length > 0 || world.ringsData().length > 0) stopSimulation();
+      if (simActive) stopSimulation();
+      closeInfoPanel();
       world.controls().autoRotate = false;
       document.getElementById('tour-box').style.display = hudVisible ? 'block' : 'none';
 
       const stepDuration = 3800;
       tourCodes.forEach((code, idx) => {
         const st = stations.find(s => s.code === code);
-        if (!st) return;
+        if (!st) {
+          console.warn('Tour-Station nicht in stations.json gefunden:', code);
+          return;
+        }
 
         tourTimers.push(setTimeout(() => {
           document.getElementById('tour-status').innerHTML =
@@ -477,11 +733,12 @@
     }
 
     // --- DETEKTIONS-SIMULATION ---
-    let simTimers = [];
-
     function startSimulation() {
-      if (simTimers.length > 0 || world.ringsData().length > 0) stopSimulation();
+      if (simActive) stopSimulation();
       if (tourTimers.length > 0) stopTour();
+      closeInfoPanel();
+      simActive = true;
+
       document.getElementById('search').value = '';
       enableAllTypes();
       world.controls().autoRotate = false;
@@ -495,37 +752,38 @@
       const infrasoundTargets = ["IS30", "IS45", "IS44", "IS34", "IS53"];
       const radionuclideTargets = ["RN38", "RN58", "RN37", "RN60", "RN20"];
 
-      const buildArcs = (codes, color) => {
-        return codes.map(code => {
-          const st = stations.find(s => s.code === code);
-          if (!st) return null;
-          return {
-            startLat: epicenter.lat,
-            startLng: epicenter.lng,
-            endLat: st.lat,
-            endLng: st.lng,
-            color: color
-          };
-        }).filter(Boolean);
-      };
+      const buildArcs = (codes, color) => codes.map(code => {
+        const st = stations.find(s => s.code === code);
+        if (!st) {
+          console.warn('Simulations-Station nicht in stations.json gefunden:', code);
+          return null;
+        }
+        return {
+          startLat: epicenter.lat,
+          startLng: epicenter.lng,
+          endLat: st.lat,
+          endLng: st.lng,
+          color
+        };
+      }).filter(Boolean);
 
       let currentArcs = [];
 
       simTimers.push(setTimeout(() => {
         document.getElementById('step-1').classList.add('active');
-        currentArcs = [...currentArcs, ...buildArcs(seismicTargets, "#ff4d4d")];
+        currentArcs = [...currentArcs, ...buildArcs(seismicTargets, colors["Seismisch"])];
         world.arcsData(currentArcs);
       }, 600));
 
       simTimers.push(setTimeout(() => {
         document.getElementById('step-2').classList.add('active');
-        currentArcs = [...currentArcs, ...buildArcs(infrasoundTargets, "#ffd166")];
+        currentArcs = [...currentArcs, ...buildArcs(infrasoundTargets, colors["Infraschall"])];
         world.arcsData(currentArcs);
       }, 3000));
 
       simTimers.push(setTimeout(() => {
         document.getElementById('step-3').classList.add('active');
-        currentArcs = [...currentArcs, ...buildArcs(radionuclideTargets, "#06d6a0")];
+        currentArcs = [...currentArcs, ...buildArcs(radionuclideTargets, colors["Radionuklid"])];
         world.arcsData(currentArcs);
       }, 5400));
     }
@@ -533,6 +791,7 @@
     function stopSimulation() {
       simTimers.forEach(t => clearTimeout(t));
       simTimers = [];
+      simActive = false;
       world.ringsData([]);
       world.arcsData([]);
       document.getElementById('sim-box').style.display = 'none';
