@@ -710,21 +710,24 @@
       world.controls().autoRotate = false;
       document.getElementById('tour-box').style.display = hudVisible ? 'block' : 'none';
 
-      const stepDuration = 3800;
-      tourCodes.forEach((code, idx) => {
-        const st = stations.find(s => s.code === code);
-        if (!st) {
-          console.warn('Tour-Station nicht in stations.json gefunden:', code);
-          return;
-        }
+     const stepDuration = 4500;
+   tourCodes.forEach((code, idx) => {
+     const st = stations.find(s => s.code === code);
+     if (!st) {
+       console.warn('Tour-Station nicht in stations.json gefunden:', code);
+       return;
+     }
 
-        tourTimers.push(setTimeout(() => {
-          document.getElementById('tour-status').innerHTML =
-            `<b>Station ${idx + 1} von ${tourCodes.length}:</b> ${st.code} – ${st.name}`;
-          openInfoPanel(st);
-          world.pointOfView({ lat: st.lat, lng: st.lng, altitude: 1.15 }, 1200);
-        }, idx * stepDuration));
-      });
+     tourTimers.push(setTimeout(() => {
+       document.getElementById('tour-status').innerHTML =
+         `<b>Station ${idx + 1} von ${tourCodes.length}:</b> ${st.code} – ${st.name}`;
+       openInfoPanel(st);
+       world.pointOfView(
+         { lat: st.lat, lng: st.lng, altitude: 0.55 },
+         1400
+       );
+     }, idx * stepDuration));
+   });
 
       tourTimers.push(setTimeout(() => {
         stopTour();
