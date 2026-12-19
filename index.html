@@ -357,6 +357,10 @@ function refreshSelectionVisuals() {
 world.pointRadius(d => isSelected(d) ? 0.72 : 0.34);
 world.pointAltitude(d => isSelected(d) ? 0.085 : 0.025);
 world.pointColor(d => isSelected(d) ? "#ffffff" : (colors[d.type] || "#ffffff"));
+const currentPoints = world.pointsData();
+if (Array.isArray(currentPoints) && currentPoints.length) {
+world.pointsData([...currentPoints]);
+}
 world.labelsData(selectedStation ? [selectedStation] : []);
 syncRings();
 }
@@ -494,7 +498,7 @@ openInfoPanel(st); world.pointOfView({ lat: st.lat, lng: st.lng, altitude: 1.15 
 if (!idx) return stopTour();
 tourTimers.push(setTimeout(stopTour, idx * 3800));
 }
-function stopTour() { tourTimers.forEach(clearTimeout); tourTimers = []; document.getElementById("tour-box").style.display = "none"; }
+function stopTour() { tourTimers.forEach(clearTimeout); tourTimers = []; document.getElementById("tour-box").style.display = "none"; closeInfoPanel(); }
 function renderSimTexts() {
 const sc = tDict().scenarios[activeScenario];
 document.getElementById("sim-title").textContent = sc.heading;
@@ -509,7 +513,7 @@ el.classList.toggle("active", wasActive);
 function startSimulation(key = activeScenario) {
 saveCurrentView();
 activeScenario = key === "quake" ? "quake" : "test";
-stopTour(); closeQuiz(); cancelAnimationFrame(simRafId);
+stopTour(); closeQuiz(); closeInfoPanel(); cancelAnimationFrame(simRafId);
 document.getElementById("search").value = ""; enableAllTypes(); world.controls().autoRotate = false;
 const box = document.getElementById("sim-box");
 box.className = `hud-element ${activeScenario === "quake" ? "quake-mode" : ""}`.trim();
