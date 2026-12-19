@@ -385,8 +385,8 @@
       }
     }
   </style>
-  <!-- Gepinnte Version für reproduzierbares Verhalten -->
-  <script src="https://unpkg.com/globe.gl@2.32.7/dist/globe.gl.min.js"></script>
+  <!-- Alternativer CDN (jsdelivr) gegen Blockaden durch Tracking Prevention -->
+  <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.32.7/dist/globe.gl.min.js"></script>
 </head>
 <body>
   <div id="globeViz"></div>
@@ -512,14 +512,14 @@
         return `<div style="background:rgba(0,0,0,0.92);padding:6px 9px;border-radius:4px;border:1px solid ${col};"><b>${d.code}</b> – ${d.name}<br/>${d.type}</div>`;
       })
       .onPointClick(station => {
-     if (!hudVisible) toggleHUD();
-     openInfoPanel(station);
-     world.controls().autoRotate = false;
-     world.pointOfView(
-       { lat: station.lat, lng: station.lng, altitude: 0.65 },
-       1100
-     );
-   })
+        if (!hudVisible) toggleHUD();
+        openInfoPanel(station);
+        world.controls().autoRotate = false;
+        world.pointOfView(
+          { lat: station.lat, lng: station.lng, altitude: 0.65 },
+          1100
+        );
+      })
       .ringColor(() => t => `rgba(255, 77, 77, ${1 - t})`)
       .ringMaxRadius(12)
       .ringPropagationSpeed(4)
@@ -635,7 +635,7 @@
     function zoomToSelectedStation() {
       if (!selectedStation) return;
       world.controls().autoRotate = false;
-      world.pointOfView({ lat: selectedStation.lat, lng: selectedStation.lng, altitude: 0.9 }, 1100);
+      world.pointOfView({ lat: selectedStation.lat, lng: selectedStation.lng, altitude: 0.65 }, 1100);
     }
 
     function flyToRegion(lat, lng, altitude) {
@@ -691,7 +691,7 @@
           const target = filtered[0];
           openInfoPanel(target);
           world.controls().autoRotate = false;
-          world.pointOfView({ lat: target.lat, lng: target.lng, altitude: 1.0 }, 1100);
+          world.pointOfView({ lat: target.lat, lng: target.lng, altitude: 0.65 }, 1100);
           e.target.blur();
         } else {
           const q = e.target.value.trim();
@@ -710,24 +710,24 @@
       world.controls().autoRotate = false;
       document.getElementById('tour-box').style.display = hudVisible ? 'block' : 'none';
 
-     const stepDuration = 4500;
-   tourCodes.forEach((code, idx) => {
-     const st = stations.find(s => s.code === code);
-     if (!st) {
-       console.warn('Tour-Station nicht in stations.json gefunden:', code);
-       return;
-     }
+      const stepDuration = 4500;
+      tourCodes.forEach((code, idx) => {
+        const st = stations.find(s => s.code === code);
+        if (!st) {
+          console.warn('Tour-Station nicht in stations.json gefunden:', code);
+          return;
+        }
 
-     tourTimers.push(setTimeout(() => {
-       document.getElementById('tour-status').innerHTML =
-         `<b>Station ${idx + 1} von ${tourCodes.length}:</b> ${st.code} – ${st.name}`;
-       openInfoPanel(st);
-       world.pointOfView(
-         { lat: st.lat, lng: st.lng, altitude: 0.55 },
-         1400
-       );
-     }, idx * stepDuration));
-   });
+        tourTimers.push(setTimeout(() => {
+          document.getElementById('tour-status').innerHTML =
+            `<b>Station ${idx + 1} von ${tourCodes.length}:</b> ${st.code} – ${st.name}`;
+          openInfoPanel(st);
+          world.pointOfView(
+            { lat: st.lat, lng: st.lng, altitude: 0.55 },
+            1400
+          );
+        }, idx * stepDuration));
+      });
 
       tourTimers.push(setTimeout(() => {
         stopTour();
