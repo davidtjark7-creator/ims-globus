@@ -79,7 +79,7 @@ color: #fff; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 
 #tour-box, #sim-box, #quiz-box {
 display: none; position: absolute; bottom: 16px; right: 16px;
 background: rgba(10, 15, 30, 0.95); border-radius: 8px; padding: 14px 16px;
-width: 330px; z-index: 12; box-shadow: 0 0 20px rgba(0,0,0,0.45);
+width: 340px; z-index: 12; box-shadow: 0 0 20px rgba(0,0,0,0.45);
 }
 #tour-box { border: 1px solid #60a5fa; }
 #sim-box { border: 1px solid #ff4d4d; }
@@ -87,6 +87,12 @@ width: 330px; z-index: 12; box-shadow: 0 0 20px rgba(0,0,0,0.45);
 #quiz-box { border: 1px solid #34d399; }
 #tour-box h4, #sim-box h4, #quiz-box h4 {
 margin: 0 0 8px 0; font-size: 14px; display: flex; justify-content: space-between; align-items: center;
+}
+#quiz-status {
+display: flex; justify-content: space-between; align-items: center;
+font-size: 11px; color: #a7f3d0; background: rgba(16, 185, 129, 0.12);
+border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 5px;
+padding: 5px 8px; margin-bottom: 8px;
 }
 .sim-switch, .sim-controls, .quiz-choices, .quiz-levels {
 display: grid; gap: 6px; margin-bottom: 10px;
@@ -97,21 +103,31 @@ display: grid; gap: 6px; margin-bottom: 10px;
 .quiz-levels { grid-template-columns: repeat(3, 1fr); }
 .mini-btn {
 background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.22);
-color: #e2e8f0; padding: 5px 7px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: bold;
+color: #e2e8f0; padding: 6px 7px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: bold;
+transition: background 0.2s, border-color 0.2s, opacity 0.2s;
 }
+.mini-btn:disabled { opacity: 0.55; cursor: default; }
 .mini-btn.active { background: rgba(59, 130, 246, 0.35); border-color: #93c5fd; color: #fff; }
 .quiz-lvl-btn.active { background: rgba(16, 185, 129, 0.35); border-color: #34d399; color: #fff; }
+.mini-btn.correct { background: rgba(5, 150, 105, 0.65); border-color: #6ee7b7; color: #fff; opacity: 1; }
+.mini-btn.wrong { background: rgba(220, 38, 38, 0.65); border-color: #fca5a5; color: #fff; opacity: 1; }
 .sim-switch-btn.active[data-scenario="test"] { background: rgba(220, 38, 38, 0.35); border-color: #ff6b6b; }
 .sim-switch-btn.active[data-scenario="quake"] { background: rgba(217, 119, 6, 0.35); border-color: #fbbf24; }
-.sim-meta, #quiz-prompt { font-size: 11px; color: #cbd5e1; margin-bottom: 10px; line-height: 1.4; }
+.sim-meta, #quiz-prompt { font-size: 12px; color: #e2e8f0; margin-bottom: 10px; line-height: 1.45; }
 .sim-step {
 font-size: 12px; margin: 6px 0; padding: 6px 8px; border-radius: 5px;
 background: rgba(255,255,255,0.05); border-left: 3px solid #555; opacity: 0.35; transition: all 0.35s ease;
 }
 .sim-step.active { opacity: 1; background: rgba(255,255,255,0.1); }
 .sim-step b { display: block; margin-bottom: 2px; }
-#sim-note, #quiz-feedback { margin-top: 8px; font-size: 11px; color: #e2e8f0; line-height: 1.4; }
+#sim-note, #quiz-feedback {
+margin-top: 8px; font-size: 11px; color: #e2e8f0; line-height: 1.45;
+padding: 7px 9px; border-radius: 5px; background: rgba(255,255,255,0.04); min-height: 18px;
+}
+#quiz-feedback.ok { background: rgba(5, 150, 105, 0.22); border: 1px solid rgba(52, 211, 153, 0.55); color: #d1fae5; }
+#quiz-feedback.no { background: rgba(220, 38, 38, 0.22); border: 1px solid rgba(248, 113, 113, 0.55); color: #fee2e2; }
 .quiz-nav { display: flex; justify-content: space-between; gap: 6px; margin-top: 10px; }
+.quiz-hint-line { font-size: 10px; color: #94a3b8; margin-top: 6px; }
 @media (max-width: 760px) {
 #regions { max-width: calc(100% - 32px); }
 #info-panel { top: auto; bottom: 295px; left: 16px; right: 16px; width: auto; }
@@ -203,16 +219,18 @@ background: rgba(255,255,255,0.05); border-left: 3px solid #555; opacity: 0.35; 
 <button type="button" class="mini-btn quiz-lvl-btn" id="lvl-medium" data-lvl="medium" onclick="setQuizLevel('medium')">Mittel</button>
 <button type="button" class="mini-btn quiz-lvl-btn" id="lvl-hard" data-lvl="hard" onclick="setQuizLevel('hard')">Schwer</button>
 </div>
+<div id="quiz-status"><span id="quiz-progress">Frage 1 / 3</span><span id="quiz-score">Punkte: 0</span></div>
 <div id="quiz-prompt"></div>
 <div class="quiz-choices">
-<button type="button" class="mini-btn" id="ans-test" onclick="answerQuiz('test')">Test</button>
-<button type="button" class="mini-btn" id="ans-nature" onclick="answerQuiz('nature')">Naturereignis</button>
+<button type="button" class="mini-btn" id="ans-test" onclick="answerQuiz('test')">1 · Test</button>
+<button type="button" class="mini-btn" id="ans-nature" onclick="answerQuiz('nature')">2 · Naturereignis</button>
 </div>
 <div id="quiz-feedback"></div>
 <div class="quiz-nav">
 <button type="button" class="mini-btn" id="quiz-focus" onclick="focusQuizEvent()">📍 Globus</button>
-<button type="button" class="mini-btn" id="quiz-next" onclick="nextQuiz()">Weiter →</button>
+<button type="button" class="mini-btn" id="quiz-next" onclick="nextQuiz()">Weiter (W) →</button>
 </div>
+<div id="quiz-keys-hint" class="quiz-hint-line"></div>
 </div>
 <script>
 const allTypes = ["Seismisch", "Hydroakustisch", "Infraschall", "Radionuklid"];
@@ -270,20 +288,26 @@ steps: [
 ["3. Radionuklide (Negativ)", "Keine testbedingten Edelgase an RN38."]
 ], note: "Fazit: Natürliches Beben ohne nuklearen Testnachweis." }
 },
-quizTitle: "🎓 Klassenquiz", ansTest: "Test", ansNature: "Naturereignis", focusBtn: "📍 Globus", nextBtn: "Weiter →",
+quizTitle: "🎓 Klassenquiz", ansTest: "1 · Test", ansNature: "2 · Naturereignis", focusBtn: "📍 Globus", nextBtn: "Weiter (W) →", retryBtn: "↻ Neu starten (W)",
+quizProgress: (i, n) => `Frage ${i} / ${n}`, quizScore: (s, n) => `Punkte: ${s} / ${n}`,
+quizDone: (s, n) => `Runde beendet: ${s} von ${n} Punkten erreicht. Mit „Neu starten (W)“ erneut spielen oder Stufe wechseln.`,
+quizKeysHint: "Tasten im Quiz: 1 = Test · 2 = Naturereignis · W = Weiter/Neu",
 quizLevelNames: { easy: "Leicht", medium: "Mittel", hard: "Schwer" },
 quizLevels: {
 easy: [
 { q: "Fall 1 (Leicht): Starke Druckwelle, Quelle dicht unter der Oberfläche, später Xenon-133 an RN38.", ans: "test", lat: 41.30, lng: 129.08, ok: "Richtig: Edelgase + Quelle dicht unter der Oberfläche sprechen für einen Test.", no: "Eher Test: Xenon-133 ist ein starker Hinweis auf einen Kernwaffentest." },
-{ q: "Fall 2 (Leicht): Mehrminütiges Bruchsignal, Tsunami, keine Radionuklide.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Richtig: Tektonischer Bruch ohne nukleare Signatur.", no: "Naturereignis: Ohne Radionuklid-Befund kein Testnachweis." }
+{ q: "Fall 2 (Leicht): Mehrminütiges Bruchsignal, Tsunami, keine Radionuklide.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Richtig: Tektonischer Bruch ohne nukleare Signatur.", no: "Naturereignis: Ohne Radionuklid-Befund kein Testnachweis." },
+{ q: "Fall 3 (Leicht): Große Unterwasser-Schallwelle nach Seebeben, keine Edelgase, langes Beben.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Richtig: Natürliches Seebeben mit hydroakustischer Kopplung.", no: "Naturereignis: Langes Beben ohne Edelgase deutet nicht auf einen Test." }
 ],
 medium: [
 { q: "Fall 1 (Mittel): Infraschall-Signale nach einem Ausbruch, kein Explosionsmuster im Boden.", ans: "nature", lat: -6.10, lng: 105.42, ok: "Richtig: Vulkanausbrüche erzeugen tiefen Luftschall ohne Testsignatur.", no: "Naturereignis: Ein einzelnes Infraschall-Signal reicht nicht aus." },
-{ q: "Fall 2 (Mittel): Kurzer, kräftiger Stoß dicht unter der Oberfläche, Luftprobe noch nicht ausgewertet.", ans: "test", lat: 41.30, lng: 129.08, ok: "Richtig: Das Muster ist testverdächtig – die Luftprobe bleibt aber zur Sicherheit nötig.", no: "Eher Testverdacht: Kurzer Stoß + geringe Tiefe sprechen für eine Explosion." }
+{ q: "Fall 2 (Mittel): Kurzer, kräftiger Stoß dicht unter der Oberfläche, Luftprobe noch nicht ausgewertet.", ans: "test", lat: 41.30, lng: 129.08, ok: "Richtig: Das Muster ist testverdächtig – die Luftprobe bleibt aber zur Sicherheit nötig.", no: "Eher Testverdacht: Kurzer Stoß + geringe Tiefe sprechen für eine Explosion." },
+{ q: "Fall 3 (Mittel): Mehrere Nachbeben über Wochen entlang einer Plattengrenze, keine Luftproben-Auffälligkeit.", ans: "nature", lat: 35.60, lng: 139.70, ok: "Richtig: Nachbebenserien sind typisch für tektonische Verwerfungen.", no: "Naturereignis: Typische Nachbebenserie ohne nuklearen Hinweis." }
 ],
 hard: [
 { q: "Fall 1 (Schwer): Tiefe Bodenerschütterung (ca. 30 km) ohne messbare Edelgase, weltweit stark messbar.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Richtig: In 30 km Tiefe finden keine menschlichen Tests statt.", no: "Naturereignis: Tiefe Beben ohne Edelgase sind tektonisch." },
-{ q: "Fall 2 (Schwer): Sehr starke, kurze Erschütterung im Fels, schwache Druckwelle, noch kein Xenon-Fund.", ans: "test", lat: 41.30, lng: 129.08, ok: "Richtig: Bei tief abgedichteten Tests entweichen Edelgase manchmal erst verzögert.", no: "Eher Testverdacht: Gerade das Muster aus kurzer Erschütterung und geringer Tiefe ist typisch." }
+{ q: "Fall 2 (Schwer): Sehr starke, kurze Erschütterung im Fels, schwache Druckwelle, noch kein Xenon-Fund.", ans: "test", lat: 41.30, lng: 129.08, ok: "Richtig: Bei tief abgedichteten Tests entweichen Edelgase manchmal erst verzögert.", no: "Eher Testverdacht: Gerade das Muster aus kurzer Erschütterung und geringer Tiefe ist typisch." },
+{ q: "Fall 3 (Schwer): Kurze Erschütterung nahe eines Tagebaus ohne Edelgase und ohne Druckwelle im Ozean.", ans: "nature", lat: 51.20, lng: 14.30, ok: "Richtig: Ohne Edelgase und ohne multi-modalen Befund kein Kernwaffentest.", no: "Naturereignis: Ohne Edelgase kein Nachweis für einen Kernwaffentest." }
 ]
 }
 },
@@ -314,26 +338,34 @@ steps: [
 ["3. Radionuclides (None)", "No test-related noble gases at RN38."]
 ], note: "Takeaway: Natural earthquake with no nuclear test signature." }
 },
-quizTitle: "🎓 Class Quiz", ansTest: "Test", ansNature: "Natural event", focusBtn: "📍 Globe", nextBtn: "Next →",
+quizTitle: "🎓 Class Quiz", ansTest: "1 · Test", ansNature: "2 · Natural event", focusBtn: "📍 Globe", nextBtn: "Next (W) →", retryBtn: "↻ Restart (W)",
+quizProgress: (i, n) => `Question ${i} / ${n}`, quizScore: (s, n) => `Score: ${s} / ${n}`,
+quizDone: (s, n) => `Round complete: ${s} of ${n} points. Press "Restart (W)" to play again or switch level.`,
+quizKeysHint: "Quiz keys: 1 = Test · 2 = Natural event · W = Next/Restart",
 quizLevelNames: { easy: "Easy", medium: "Medium", hard: "Hard" },
 quizLevels: {
 easy: [
 { q: "Case 1 (Easy): Strong pressure wave, source just below the surface, later xenon-133 at RN38.", ans: "test", lat: 41.30, lng: 129.08, ok: "Correct: Noble gases + source just below the surface point to a test.", no: "Test: Xenon-133 strongly indicates a nuclear test." },
-{ q: "Case 2 (Easy): Multi-minute rupture, tsunami, no radionuclide signal.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Correct: Tectonic rupture without nuclear signature.", no: "Natural event: No radionuclide evidence of a test." }
+{ q: "Case 2 (Easy): Multi-minute rupture, tsunami, no radionuclide signal.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Correct: Tectonic rupture without nuclear signature.", no: "Natural event: No radionuclide evidence of a test." },
+{ q: "Case 3 (Easy): Strong ocean-coupled sound after a quake, no noble gases, long rupture.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Correct: Natural subsea quake with hydroacoustic coupling.", no: "Natural event: Long rupture without noble gases does not indicate a test." }
 ],
 medium: [
 { q: "Case 1 (Medium): Infrasound after an eruption, no explosion shaking profile.", ans: "nature", lat: -6.10, lng: 105.42, ok: "Correct: Volcanoes produce infrasound without a test signature.", no: "Natural event: One infrasound signal alone is not enough." },
-{ q: "Case 2 (Medium): Short, sharp shock just below the surface; air sample still pending.", ans: "test", lat: 41.30, lng: 129.08, ok: "Correct: Suspicious pattern — air sampling is still needed to confirm.", no: "Suspicious for a test: Short shock + shallow depth point to an explosion." }
+{ q: "Case 2 (Medium): Short, sharp shock just below the surface; air sample still pending.", ans: "test", lat: 41.30, lng: 129.08, ok: "Correct: Suspicious pattern — air sampling is still needed to confirm.", no: "Suspicious for a test: Short shock + shallow depth point to an explosion." },
+{ q: "Case 3 (Medium): Weeks of aftershocks along a plate boundary, no radionuclide anomaly.", ans: "nature", lat: 35.60, lng: 139.70, ok: "Correct: Aftershock sequences are typical of tectonic faults.", no: "Natural event: Typical aftershock sequence with no nuclear clue." }
 ],
 hard: [
 { q: "Case 1 (Hard): Deep tremor (~30 km depth) with no noble gases, strongly felt worldwide.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Correct: Human tests do not take place 30 km underground.", no: "Natural event: Deep tremors without noble gases are tectonic." },
-{ q: "Case 2 (Hard): Strong, brief shock in rock, weak pressure wave, no xenon detected yet.", ans: "test", lat: 41.30, lng: 129.08, ok: "Correct: Deeply sealed underground tests can leak noble gases slowly.", no: "Suspicious for a test: A brief shock at shallow depth fits a test profile." }
+{ q: "Case 2 (Hard): Strong, brief shock in rock, weak pressure wave, no xenon detected yet.", ans: "test", lat: 41.30, lng: 129.08, ok: "Correct: Deeply sealed underground tests can leak noble gases slowly.", no: "Suspicious for a test: A brief shock at shallow depth fits a test profile." },
+{ q: "Case 3 (Hard): Brief tremor near an open pit without noble gases or ocean pressure waves.", ans: "nature", lat: 51.20, lng: 14.30, ok: "Correct: Without noble gases and multi-technology evidence, not a nuclear test.", no: "Natural event: No noble gases means no nuclear test confirmation." }
 ]
 }
 }
 };
 let lang = "de", stations = [], usingFallback = false, selectedStation = null, hudVisible = true;
 let activeScenario = "test", simEpicenter = null, quizLevel = "easy", quizIndex = 0, lastView = null;
+let quizMarker = null, quizAnswered = false, quizRoundFinished = false;
+let quizScores = { easy: 0, medium: 0, hard: 0 };
 let simPaused = false, simSpeed = 1, simElapsed = 0, simLastTick = 0, simRunning = false;
 const SIM_PHASES = [
 { t: 600, idx: 0, key: "seismic", col: "#ff4d4d", done: false },
@@ -345,6 +377,7 @@ const tourCodes = ["PS19", "HA08", "IS26", "RN33"];
 const tDict = () => I18N[lang];
 const escapeHtml = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const isSelected = st => Boolean(selectedStation && st && st.code === selectedStation.code);
+const isQuizOpen = () => document.getElementById("quiz-box").style.display === "block";
 function updateBackButton() {
 const btn = document.getElementById("btn-back");
 if (btn) btn.disabled = !lastView;
@@ -369,6 +402,13 @@ rings.push({
 lat: simEpicenter.lat, lng: simEpicenter.lng,
 rgb: activeScenario === "quake" ? "251, 191, 36" : "255, 77, 77",
 maxRadius: 12, speed: 4, repeat: 900
+});
+}
+if (quizMarker) {
+rings.push({
+lat: quizMarker.lat, lng: quizMarker.lng,
+rgb: "52, 211, 153",
+maxRadius: 10, speed: 3.4, repeat: 850
 });
 }
 if (selectedStation) {
@@ -436,10 +476,10 @@ document.getElementById("lvl-hard").textContent = d.quizLevelNames.hard;
 document.getElementById("ans-test").textContent = d.ansTest;
 document.getElementById("ans-nature").textContent = d.ansNature;
 document.getElementById("quiz-focus").textContent = d.focusBtn;
-document.getElementById("quiz-next").textContent = d.nextBtn;
+document.getElementById("quiz-keys-hint").textContent = d.quizKeysHint;
 if (selectedStation) openInfoPanel(selectedStation);
 if (simRunning || simEpicenter) renderSimTexts();
-if (document.getElementById("quiz-box").style.display === "block") renderQuiz();
+if (isQuizOpen()) renderQuiz(true);
 }
 function toggleLanguage() { lang = lang === "de" ? "en" : "de"; applyLanguage(); updateGlobe(); }
 const world = Globe()(document.getElementById("globeViz"))
@@ -473,7 +513,7 @@ function toggleHUD() {
 hudVisible = !hudVisible;
 ["regions","panel"].forEach(id => document.getElementById(id).style.display = hudVisible ? (id==="regions"?"flex":"block") : "none");
 document.getElementById("hud-restore").style.display = hudVisible ? "none" : "block";
-if (!hudVisible) document.getElementById("quiz-box").style.display = "none";
+if (!hudVisible) closeQuiz();
 syncOverlaysWithHUD();
 }
 document.addEventListener("keydown", e => {
@@ -483,6 +523,9 @@ if (k === "h") toggleHUD();
 else if (k === "r") resetGlobe();
 else if (k === "z") goBackView();
 else if (k === "q") toggleQuiz();
+else if (isQuizOpen() && e.key === "1") { e.preventDefault(); answerQuiz("test"); }
+else if (isQuizOpen() && e.key === "2") { e.preventDefault(); answerQuiz("nature"); }
+else if (isQuizOpen() && k === "w") { e.preventDefault(); nextQuiz(); }
 else if (e.code === "Space") { e.preventDefault(); world.controls().autoRotate = !world.controls().autoRotate; }
 });
 function openInfoPanel(st) {
@@ -593,41 +636,133 @@ function getCurrentQuizList() {
 const levels = tDict().quizLevels;
 return (levels && levels[quizLevel]) ? levels[quizLevel] : [];
 }
+function resetQuizAnswerButtons() {
+["ans-test", "ans-nature"].forEach(id => {
+const btn = document.getElementById(id);
+btn.disabled = false;
+btn.classList.remove("correct", "wrong");
+});
+}
 function setQuizLevel(lvl) {
 quizLevel = lvl;
 quizIndex = 0;
-document.querySelectorAll(".quiz-lvl-btn").forEach(b => b.classList.toggle("active", b.dataset.lvl === lvl));
+quizScores[lvl] = 0;
+quizAnswered = false;
+quizRoundFinished = false;
+quizMarker = null;
+syncRings();
+document.querySelectorAll(".quiz-lvl-btn").forEach(b => {
+b.classList.toggle("active", b.dataset.lvl === lvl);
+});
 renderQuiz();
 }
-function openQuiz() { stopSimulation(); stopTour(); clearSelectedStation(); if (!hudVisible) toggleHUD(); quizIndex = 0; renderQuiz(); document.getElementById("quiz-box").style.display = "block"; }
-function closeQuiz() { document.getElementById("quiz-box").style.display = "none"; }
-function toggleQuiz() {
-const box = document.getElementById("quiz-box");
-if (box.style.display === "block") closeQuiz(); else openQuiz();
+function openQuiz() {
+stopSimulation(); stopTour(); clearSelectedStation();
+if (!hudVisible) toggleHUD();
+quizIndex = 0;
+quizScores[quizLevel] = 0;
+quizAnswered = false;
+quizRoundFinished = false;
+quizMarker = null;
+syncRings();
+renderQuiz();
+document.getElementById("quiz-box").style.display = "block";
 }
-function renderQuiz() {
+function closeQuiz() {
+quizMarker = null;
+syncRings();
+document.getElementById("quiz-box").style.display = "none";
+}
+function toggleQuiz() {
+if (isQuizOpen()) closeQuiz(); else openQuiz();
+}
+function renderQuiz(preserveFeedback = false) {
 const list = getCurrentQuizList();
+const d = tDict();
 if (!list.length) return;
+const total = list.length;
+document.getElementById("quiz-score").textContent = d.quizScore(quizScores[quizLevel] || 0, total);
+const nextBtn = document.getElementById("quiz-next");
+const focusBtn = document.getElementById("quiz-focus");
+if (quizRoundFinished) {
+document.getElementById("quiz-progress").textContent = d.quizProgress(total, total);
+document.getElementById("quiz-prompt").textContent = d.quizDone(quizScores[quizLevel] || 0, total);
+["ans-test", "ans-nature"].forEach(id => {
+const btn = document.getElementById(id);
+btn.disabled = true;
+btn.classList.remove("correct", "wrong");
+});
+focusBtn.disabled = true;
+nextBtn.textContent = d.retryBtn;
+return;
+}
+focusBtn.disabled = false;
+nextBtn.textContent = d.nextBtn;
+document.getElementById("quiz-progress").textContent = d.quizProgress(quizIndex + 1, total);
 document.getElementById("quiz-prompt").textContent = list[quizIndex].q;
-document.getElementById("quiz-feedback").textContent = "";
+if (!preserveFeedback) {
+resetQuizAnswerButtons();
+const fb = document.getElementById("quiz-feedback");
+fb.textContent = "";
+fb.className = "";
+}
 }
 function answerQuiz(choice) {
+if (quizAnswered || quizRoundFinished) return;
 const list = getCurrentQuizList();
 if (!list.length) return;
 const item = list[quizIndex];
-document.getElementById("quiz-feedback").textContent = choice === item.ans ? item.ok : item.no;
+const isCorrect = choice === item.ans;
+quizAnswered = true;
+if (isCorrect) quizScores[quizLevel] = (quizScores[quizLevel] || 0) + 1;
+const testBtn = document.getElementById("ans-test");
+const natureBtn = document.getElementById("ans-nature");
+testBtn.disabled = true;
+natureBtn.disabled = true;
+const chosenBtn = choice === "test" ? testBtn : natureBtn;
+const rightBtn = item.ans === "test" ? testBtn : natureBtn;
+chosenBtn.classList.add(isCorrect ? "correct" : "wrong");
+if (!isCorrect) rightBtn.classList.add("correct");
+const fb = document.getElementById("quiz-feedback");
+fb.textContent = isCorrect ? item.ok : item.no;
+fb.className = isCorrect ? "ok" : "no";
+document.getElementById("quiz-score").textContent = tDict().quizScore(quizScores[quizLevel] || 0, list.length);
 }
 function focusQuizEvent() {
+if (quizRoundFinished) return;
 const list = getCurrentQuizList();
 if (!list.length) return;
 const item = list[quizIndex];
-saveCurrentView(); world.controls().autoRotate = false;
+saveCurrentView();
+world.controls().autoRotate = false;
+quizMarker = { lat: item.lat, lng: item.lng };
+syncRings();
 world.pointOfView({ lat: item.lat, lng: item.lng, altitude: 1.5 }, 1100);
 }
 function nextQuiz() {
 const list = getCurrentQuizList();
 if (!list.length) return;
-quizIndex = (quizIndex + 1) % list.length;
+if (quizRoundFinished) {
+quizIndex = 0;
+quizScores[quizLevel] = 0;
+quizAnswered = false;
+quizRoundFinished = false;
+quizMarker = null;
+syncRings();
+renderQuiz();
+return;
+}
+if (quizIndex + 1 >= list.length) {
+quizRoundFinished = true;
+quizMarker = null;
+syncRings();
+renderQuiz();
+return;
+}
+quizIndex += 1;
+quizAnswered = false;
+quizMarker = null;
+syncRings();
 renderQuiz();
 }
 loadStations();
