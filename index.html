@@ -219,7 +219,7 @@ padding: 7px 9px; border-radius: 5px; background: rgba(255,255,255,0.04); min-he
 <button type="button" class="mini-btn quiz-lvl-btn" id="lvl-medium" data-lvl="medium" onclick="setQuizLevel('medium')">Mittel</button>
 <button type="button" class="mini-btn quiz-lvl-btn" id="lvl-hard" data-lvl="hard" onclick="setQuizLevel('hard')">Schwer</button>
 </div>
-<div id="quiz-status"><span id="quiz-progress">Frage 1 / 3</span><span id="quiz-score">Punkte: 0</span></div>
+<div id="quiz-status"><span id="quiz-progress">Frage 1 / 3</span><span id="quiz-score">Punkte: 0 / 3</span></div>
 <div id="quiz-prompt"></div>
 <div class="quiz-choices">
 <button type="button" class="mini-btn" id="ans-test" onclick="answerQuiz('test')">1 · Test</button>
@@ -295,19 +295,19 @@ quizKeysHint: "Tasten im Quiz: 1 = Test · 2 = Naturereignis · W = Weiter/Neu",
 quizLevelNames: { easy: "Leicht", medium: "Mittel", hard: "Schwer" },
 quizLevels: {
 easy: [
-{ q: "Fall 1 (Leicht): Starke Druckwelle, Quelle dicht unter der Oberfläche, später Xenon-133 an RN38.", ans: "test", lat: 41.30, lng: 129.08, ok: "Richtig: Edelgase + Quelle dicht unter der Oberfläche sprechen für einen Test.", no: "Eher Test: Xenon-133 ist ein starker Hinweis auf einen Kernwaffentest." },
-{ q: "Fall 2 (Leicht): Mehrminütiges Bruchsignal, Tsunami, keine Radionuklide.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Richtig: Tektonischer Bruch ohne nukleare Signatur.", no: "Naturereignis: Ohne Radionuklid-Befund kein Testnachweis." },
-{ q: "Fall 3 (Leicht): Große Unterwasser-Schallwelle nach Seebeben, keine Edelgase, langes Beben.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Richtig: Natürliches Seebeben mit hydroakustischer Kopplung.", no: "Naturereignis: Langes Beben ohne Edelgase deutet nicht auf einen Test." }
+{ q: "Fall 1 (Leicht): Druckwelle, Quelle dicht unter der Oberfläche, später Xenon-133 – historisches Testgebiet in Nevada.", ans: "test", lat: 37.12, lng: -116.05, ok: "Richtig: Edelgase + Quelle dicht unter der Oberfläche sprechen für einen Test.", no: "Eher Test: Xenon-133 ist ein starker Hinweis auf Kernspaltung." },
+{ q: "Fall 2 (Leicht): Mehrminütiges Beben an der Küste Chiles, kein Edelgas-Nachweis.", ans: "nature", lat: -33.00, lng: -71.50, ok: "Richtig: Tektonisches Beben ohne nukleare Signatur.", no: "Naturereignis: Ohne Radionuklid-Befund kein Testnachweis." },
+{ q: "Fall 3 (Leicht): Starkes Infraschall-Signal nach Ausbruch auf Island, kein Explosionsmuster.", ans: "nature", lat: 63.63, lng: -19.62, ok: "Richtig: Vulkanischer Luftschall ohne Testbefund.", no: "Naturereignis: Vulkane erzeugen Infraschall ohne Kernwaffentest." }
 ],
 medium: [
-{ q: "Fall 1 (Mittel): Infraschall-Signale nach einem Ausbruch, kein Explosionsmuster im Boden.", ans: "nature", lat: -6.10, lng: 105.42, ok: "Richtig: Vulkanausbrüche erzeugen tiefen Luftschall ohne Testsignatur.", no: "Naturereignis: Ein einzelnes Infraschall-Signal reicht nicht aus." },
-{ q: "Fall 2 (Mittel): Kurzer, kräftiger Stoß dicht unter der Oberfläche, Luftprobe noch nicht ausgewertet.", ans: "test", lat: 41.30, lng: 129.08, ok: "Richtig: Das Muster ist testverdächtig – die Luftprobe bleibt aber zur Sicherheit nötig.", no: "Eher Testverdacht: Kurzer Stoß + geringe Tiefe sprechen für eine Explosion." },
-{ q: "Fall 3 (Mittel): Mehrere Nachbeben über Wochen entlang einer Plattengrenze, keine Luftproben-Auffälligkeit.", ans: "nature", lat: 35.60, lng: 139.70, ok: "Richtig: Nachbebenserien sind typisch für tektonische Verwerfungen.", no: "Naturereignis: Typische Nachbebenserie ohne nuklearen Hinweis." }
+{ q: "Fall 1 (Mittel): Kurzer Stoß dicht unter der Oberfläche bei Lop Nor, Luftprobe noch nicht ausgewertet.", ans: "test", lat: 40.17, lng: 90.58, ok: "Richtig: Testverdächtig, aber erst mit Luftprobe abschließend geklärt.", no: "Eher Testverdacht: Geringe Tiefe + kurzer Stoß passen zu einer Explosion." },
+{ q: "Fall 2 (Mittel): Erschütterung im Mittelmeerraum ohne Druckwelle und ohne Radionuklide.", ans: "nature", lat: 37.90, lng: 23.70, ok: "Richtig: Typisches natürliches Beben.", no: "Naturereignis: Keine Hinweise auf einen Test." },
+{ q: "Fall 3 (Mittel): Signal aus dem Südpazifik (Mururoa) mit flacher Quelle und Edelgas-Spur.", ans: "test", lat: -21.87, lng: -138.92, ok: "Richtig: Multi-Signal-Muster spricht für einen Test.", no: "Eher Test: Kombination aus flacher Quelle und Edelgasen." }
 ],
 hard: [
-{ q: "Fall 1 (Schwer): Tiefe Bodenerschütterung (ca. 30 km) ohne messbare Edelgase, weltweit stark messbar.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Richtig: In 30 km Tiefe finden keine menschlichen Tests statt.", no: "Naturereignis: Tiefe Beben ohne Edelgase sind tektonisch." },
-{ q: "Fall 2 (Schwer): Sehr starke, kurze Erschütterung im Fels, schwache Druckwelle, noch kein Xenon-Fund.", ans: "test", lat: 41.30, lng: 129.08, ok: "Richtig: Bei tief abgedichteten Tests entweichen Edelgase manchmal erst verzögert.", no: "Eher Testverdacht: Gerade das Muster aus kurzer Erschütterung und geringer Tiefe ist typisch." },
-{ q: "Fall 3 (Schwer): Kurze Erschütterung nahe eines Tagebaus ohne Edelgase und ohne Druckwelle im Ozean.", ans: "nature", lat: 51.20, lng: 14.30, ok: "Richtig: Ohne Edelgase und ohne multi-modalen Befund kein Kernwaffentest.", no: "Naturereignis: Ohne Edelgase kein Nachweis für einen Kernwaffentest." }
+{ q: "Fall 1 (Schwer): Tiefe Erschütterung in der Arktis (Nowaja Semlja) ohne Edelgase.", ans: "nature", lat: 73.40, lng: 54.90, ok: "Richtig: Ohne nukleare Signatur kein Testnachweis (auch wenn der Ort bekannt ist).", no: "Naturereignis: Der Ortsname allein beweist keinen Test." },
+{ q: "Fall 2 (Schwer): Punggye-ri – kurzer Felsstoß, schwache Druckwelle, verzögertes Xenon.", ans: "test", lat: 41.30, lng: 129.08, ok: "Richtig: Tief abgedichtete Tests können Edelgase verzögert freisetzen.", no: "Eher Testverdacht: Das Muster passt zu einem abgedichteten Test." },
+{ q: "Fall 3 (Schwer): Tōhoku – langes Bruchsignal, Tsunami, hydroakustische Kopplung, keine Radionuklide.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Richtig: Natürliches Seebeben trotz starker Wellen.", no: "Naturereignis: Trotz starker Kopplung fehlt der nukleare Befund." }
 ]
 }
 },
@@ -345,19 +345,19 @@ quizKeysHint: "Quiz keys: 1 = Test · 2 = Natural event · W = Next/Restart",
 quizLevelNames: { easy: "Easy", medium: "Medium", hard: "Hard" },
 quizLevels: {
 easy: [
-{ q: "Case 1 (Easy): Strong pressure wave, source just below the surface, later xenon-133 at RN38.", ans: "test", lat: 41.30, lng: 129.08, ok: "Correct: Noble gases + source just below the surface point to a test.", no: "Test: Xenon-133 strongly indicates a nuclear test." },
-{ q: "Case 2 (Easy): Multi-minute rupture, tsunami, no radionuclide signal.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Correct: Tectonic rupture without nuclear signature.", no: "Natural event: No radionuclide evidence of a test." },
-{ q: "Case 3 (Easy): Strong ocean-coupled sound after a quake, no noble gases, long rupture.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Correct: Natural subsea quake with hydroacoustic coupling.", no: "Natural event: Long rupture without noble gases does not indicate a test." }
+{ q: "Case 1 (Easy): Pressure wave, source just below the surface, later xenon-133 — historic test site in Nevada.", ans: "test", lat: 37.12, lng: -116.05, ok: "Correct: Noble gases + source just below the surface point to a test.", no: "Test: Xenon-133 strongly indicates fission." },
+{ q: "Case 2 (Easy): Multi-minute quake off the coast of Chile, no noble gas detection.", ans: "nature", lat: -33.00, lng: -71.50, ok: "Correct: Tectonic quake without a nuclear signature.", no: "Natural event: No radionuclide evidence of a test." },
+{ q: "Case 3 (Easy): Strong infrasound after an eruption in Iceland, no explosion shaking profile.", ans: "nature", lat: 63.63, lng: -19.62, ok: "Correct: Volcanic air pressure without a test finding.", no: "Natural event: Volcanoes produce infrasound without a nuclear test." }
 ],
 medium: [
-{ q: "Case 1 (Medium): Infrasound after an eruption, no explosion shaking profile.", ans: "nature", lat: -6.10, lng: 105.42, ok: "Correct: Volcanoes produce infrasound without a test signature.", no: "Natural event: One infrasound signal alone is not enough." },
-{ q: "Case 2 (Medium): Short, sharp shock just below the surface; air sample still pending.", ans: "test", lat: 41.30, lng: 129.08, ok: "Correct: Suspicious pattern — air sampling is still needed to confirm.", no: "Suspicious for a test: Short shock + shallow depth point to an explosion." },
-{ q: "Case 3 (Medium): Weeks of aftershocks along a plate boundary, no radionuclide anomaly.", ans: "nature", lat: 35.60, lng: 139.70, ok: "Correct: Aftershock sequences are typical of tectonic faults.", no: "Natural event: Typical aftershock sequence with no nuclear clue." }
+{ q: "Case 1 (Medium): Brief shock just below the surface near Lop Nor; air sample still pending.", ans: "test", lat: 40.17, lng: 90.58, ok: "Correct: Suspicious for a test, but air sampling is still needed to confirm.", no: "Suspicious for a test: Shallow depth + brief shock fit an explosion." },
+{ q: "Case 2 (Medium): Tremor in the Mediterranean region with no pressure wave and no radionuclides.", ans: "nature", lat: 37.90, lng: 23.70, ok: "Correct: Typical natural earthquake.", no: "Natural event: No indications of a test." },
+{ q: "Case 3 (Medium): Signal from the South Pacific (Mururoa) with a shallow source and noble gas trace.", ans: "test", lat: -21.87, lng: -138.92, ok: "Correct: Multi-signal pattern points to a test.", no: "Test: Combination of shallow source and noble gases." }
 ],
 hard: [
-{ q: "Case 1 (Hard): Deep tremor (~30 km depth) with no noble gases, strongly felt worldwide.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Correct: Human tests do not take place 30 km underground.", no: "Natural event: Deep tremors without noble gases are tectonic." },
-{ q: "Case 2 (Hard): Strong, brief shock in rock, weak pressure wave, no xenon detected yet.", ans: "test", lat: 41.30, lng: 129.08, ok: "Correct: Deeply sealed underground tests can leak noble gases slowly.", no: "Suspicious for a test: A brief shock at shallow depth fits a test profile." },
-{ q: "Case 3 (Hard): Brief tremor near an open pit without noble gases or ocean pressure waves.", ans: "nature", lat: 51.20, lng: 14.30, ok: "Correct: Without noble gases and multi-technology evidence, not a nuclear test.", no: "Natural event: No noble gases means no nuclear test confirmation." }
+{ q: "Case 1 (Hard): Deep tremor in the Arctic (Novaya Zemlya) with no noble gases.", ans: "nature", lat: 73.40, lng: 54.90, ok: "Correct: Without a nuclear signature, no test proof (even at a known site).", no: "Natural event: A site name alone does not prove a test." },
+{ q: "Case 2 (Hard): Punggye-ri — brief rock shock, weak pressure wave, delayed xenon.", ans: "test", lat: 41.30, lng: 129.08, ok: "Correct: Deeply sealed tests can release noble gases with a delay.", no: "Suspicious for a test: That pattern fits a sealed test." },
+{ q: "Case 3 (Hard): Tōhoku — long rupture, tsunami, hydroacoustic coupling, no radionuclides.", ans: "nature", lat: 38.32, lng: 142.37, ok: "Correct: Natural subsea quake despite strong waves.", no: "Natural event: Despite strong coupling, nuclear proof is missing." }
 ]
 }
 }
