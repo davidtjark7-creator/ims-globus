@@ -354,15 +354,16 @@ maxRadius: 6, speed: 2.8, repeat: 700
 world.ringsData(rings);
 }
 function refreshSelectionVisuals() {
-world.pointRadius(d => isSelected(d) ? 0.72 : 0.34);
-world.pointAltitude(d => isSelected(d) ? 0.085 : 0.025);
-world.pointColor(d => isSelected(d) ? "#ffffff" : (colors[d.type] || "#ffffff"));
-const currentPoints = world.pointsData();
-if (Array.isArray(currentPoints) && currentPoints.length) {
-world.pointsData([...currentPoints]);
-}
-world.labelsData(selectedStation ? [selectedStation] : []);
+updateGlobe();
+world.labelsData(selectedStation ? [{ ...selectedStation }] : []);
 syncRings();
+}
+function clearSelectedStation() {
+selectedStation = null;
+document.getElementById("info-panel").style.display = "none";
+world.labelsData([]);
+syncRings();
+updateGlobe();
 }
 function initStationCounts() {
 allTypes.forEach(t => { const el = document.getElementById("c-" + t); if (el) el.textContent = stations.filter(s => s.type === t).length; });
@@ -415,10 +416,11 @@ const world = Globe()(document.getElementById("globeViz"))
 .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg")
 .bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png")
 .backgroundImageUrl("https://unpkg.com/three-globe/example/img/night-sky.png")
+.pointsTransitionDuration(0)
 .pointLat("lat").pointLng("lng")
-.pointColor(d => isSelected(d) ? "#ffffff" : (colors[d.type] || "#ffffff"))
-.pointAltitude(d => isSelected(d) ? 0.085 : 0.025)
-.pointRadius(d => isSelected(d) ? 0.72 : 0.34)
+.pointColor(d => d._selected ? "#ffffff" : (colors[d.type] || "#ffffff"))
+.pointAltitude(d => d._selected ? 0.085 : 0.025)
+.pointRadius(d => d._selected ? 0.72 : 0.34)
 .pointLabel(d => `<div style="background:rgba(0,0,0,0.92);padding:6px 9px;border-radius:4px;border:1px solid ${colors[d.type]||"#fff"};"><b>${escapeHtml(d.code)}</b> – ${escapeHtml(d.name)}<br/>${escapeHtml(tDict().types[d.type]||d.type)}</div>`)
 .onPointClick(s => { if (!hudVisible) toggleHUD(); openInfoPanel(s); })
 .labelLat("lat").labelLng("lng")
@@ -466,17 +468,21 @@ document.getElementById("info-desc").textContent = d.desc[st.type] || "";
 p.style.borderColor = col; p.style.display = hudVisible ? "block" : "none";
 refreshSelectionVisuals();
 }
-function closeInfoPanel() { selectedStation = null; document.getElementById("info-panel").style.display = "none"; refreshSelectionVisuals(); }
+function closeInfoPanel() { clearSelectedStation(); }
 function zoomToSelectedStation() { if (selectedStation) { saveCurrentView(); world.controls().autoRotate = false; world.pointOfView({ lat: selectedStation.lat, lng: selectedStation.lng, altitude: 0.9 }, 1100); } }
 function flyToRegion(lat, lng, altitude) { saveCurrentView(); world.controls().autoRotate = false; world.pointOfView({ lat, lng, altitude }, 1200); }
-function resetGlobe() { stopSimulation(); stopTour(); closeQuiz(); closeInfoPanel(); lastView = null; updateBackButton(); world.pointOfView({ lat: 20, lng: 10, altitude: 2.3 }, 1200); world.controls().autoRotate = true; }
+function resetGlobe() { stopSimulation(); stopTour(); closeQuiz(); clearSelectedStation(); lastView = null; updateBackButton(); world.pointOfView({ lat: 20, lng: 10, altitude: 2.3 }, 1200); world.controls().autoRotate = true; }
 function toggleType(type, btn) { activeTypes.has(type) ? (activeTypes.delete(type), btn.classList.add("off")) : (activeTypes.add(type), btn.classList.remove("off")); updateGlobe(); }
 function enableAllTypes() { allTypes.forEach(t => activeTypes.add(t)); document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("off")); updateGlobe(); }
 function getFilteredStations() {
 const q = document.getElementById("search").value.trim().toLowerCase();
 return stations.filter(s => activeTypes.has(s.type) && (!q || String(s.code).toLowerCase().includes(q) || String(s.name).toLowerCase().includes(q) || String(s.type).toLowerCase().includes(q)));
 }
-function updateGlobe(custom = null) { const f = getFilteredStations(); world.pointsData(f); document.getElementById("count").textContent = custom || tDict().shown(f.length, stations.length); }
+function updateGlobe(custom = null) {
+const f = getFilteredStations().map(s => ({ ...s, _selected: isSelected(s) }));
+world.pointsData(f);
+document.getElementById("count").textContent = custom || tDict().shown(f.length, stations.length);
+}
 function handleSearchKey(e) {
 if (e.key !== "Enter") return;
 const f = getFilteredStations();
@@ -498,7 +504,7 @@ openInfoPanel(st); world.pointOfView({ lat: st.lat, lng: st.lng, altitude: 1.15 
 if (!idx) return stopTour();
 tourTimers.push(setTimeout(stopTour, idx * 3800));
 }
-function stopTour() { tourTimers.forEach(clearTimeout); tourTimers = []; document.getElementById("tour-box").style.display = "none"; closeInfoPanel(); }
+function stopTour() { tourTimers.forEach(clearTimeout); tourTimers = []; document.getElementById("tour-box").style.display = "none"; clearSelectedStation(); }
 function renderSimTexts() {
 const sc = tDict().scenarios[activeScenario];
 document.getElementById("sim-title").textContent = sc.heading;
@@ -513,7 +519,7 @@ el.classList.toggle("active", wasActive);
 function startSimulation(key = activeScenario) {
 saveCurrentView();
 activeScenario = key === "quake" ? "quake" : "test";
-stopTour(); closeQuiz(); closeInfoPanel(); cancelAnimationFrame(simRafId);
+stopTour(); closeQuiz(); clearSelectedStation(); cancelAnimationFrame(simRafId);
 document.getElementById("search").value = ""; enableAllTypes(); world.controls().autoRotate = false;
 const box = document.getElementById("sim-box");
 box.className = `hud-element ${activeScenario === "quake" ? "quake-mode" : ""}`.trim();
@@ -553,7 +559,7 @@ if (simElapsed < 6200) simRafId = requestAnimationFrame(tickSimulation);
 function toggleSimPause() { if (!simRunning) return; simPaused = !simPaused; simLastTick = performance.now(); document.getElementById("btn-pause").textContent = simPaused ? tDict().resume : tDict().pause; }
 function setSimSpeed(spd) { simSpeed = spd; document.querySelectorAll("[data-speed]").forEach(b => b.classList.toggle("active", Number(b.dataset.speed) === spd)); }
 function stopSimulation() { cancelAnimationFrame(simRafId); simRunning = false; simPaused = false; simEpicenter = null; world.arcsData([]); syncRings(); document.getElementById("sim-box").style.display = "none"; }
-function openQuiz() { stopSimulation(); stopTour(); if (!hudVisible) toggleHUD(); quizIndex = 0; renderQuiz(); document.getElementById("quiz-box").style.display = "block"; }
+function openQuiz() { stopSimulation(); stopTour(); clearSelectedStation(); if (!hudVisible) toggleHUD(); quizIndex = 0; renderQuiz(); document.getElementById("quiz-box").style.display = "block"; }
 function closeQuiz() { document.getElementById("quiz-box").style.display = "none"; }
 function toggleQuiz() {
 const box = document.getElementById("quiz-box");
