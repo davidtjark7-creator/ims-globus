@@ -6,8 +6,8 @@ Interaktiver 3D-Globus (Single-File-App mit `globe.gl`) zur Veranschaulichung de
 - **3D-Globus & Stationen:** Filtern nach den vier Messtechnologien (*Seismisch*, *Hydroakustisch*, *Infraschall*, *Radionuklid*) sowie Live-Suche nach Stationsname oder -code.
 - **Szenario-Simulation:** Vergleich eines unterirdischen Tests (*Punggye-ri*) mit einem natürlichen Erdbeben (*Tōhoku*) inklusive Pause-Funktion und Geschwindigkeit (`0.5×`, `1×`, `2×`).
 - **Auto-Führung:** Automatische Tour zu vier ausgewählten Beispielstationen.
-- **Klassenquiz (Offline):** Gemeinsames Rätseln am Beamer, komplett ohne Server oder Live-Abstimmung.
-- **Zweisprachig (DE / EN):** Direkter Sprachwechsel im Menü.
+- **Klassenquiz (Offline):** Gemeinsames Rätseln am Beamer ohne Server oder Live-Abstimmung – mit drei Schwierigkeitsstufen (*Leicht*, *Mittel*, *Schwer*), Punkte- und Fortschrittsanzeige, Antwortsperre mit Farbsignal, Kartenmarkierung auf dem Globus und je drei weltweit verteilten Fallbeispielen (u. a. Nevada, Chile, Island, Lop Nor, Mittelmeer, Mururoa, Nowaja Semlja, Punggye-ri und Tōhoku).
+- **Zweisprachig (DE / EN):** Direkter Sprachwechsel im Menü (inklusive Quiz-Texten).
 - **Zuverlässiger Fallback:** Falls `stations.json` nicht geladen werden kann, greift automatisch ein eingebauter Notfall-Datensatz.
 
 ## Nutzung & Hosting
@@ -22,8 +22,10 @@ Interaktiver 3D-Globus (Single-File-App mit `globe.gl`) zur Veranschaulichung de
 | **`R`** | Globus auf Übersicht zurücksetzen |
 | **`Z`** | Zum letzten Blickwinkel zurückspringen |
 | **`Q`** | Klassenquiz öffnen / schließen |
+| **`1` / `2`** | Im Quiz: *Test* (`1`) oder *Naturereignis* (`2`) wählen |
+| **`W`** | Im Quiz: nächste Frage / Runde neu starten |
 | **`Leertaste`** | Auto-Rotation starten / pausieren |
 | **`Enter`** | In der Suchleiste: ersten Treffer direkt anfliegen |
 
 ## Hinweis zur didaktischen Vereinfachung
-Dieses Projekt ist für den **Schulunterricht** aufbereitet. Fachbegriffe und Messzusammenhänge wurden bewusst vereinfacht (z. B. *„Quelle dicht unter der Oberfläche“* statt geophysikalischer Fachausdrücke wie flache Hypozentren oder P-Wellen-Tiefenphasen). Die Simulationen dienen als anschauliches Modell und bilden keine realen Rohdaten-Analysen ab.
+Dieses Projekt ist für den **Schulunterricht** aufbereitet. Fachbegriffe und Messzusammenhänge wurden bewusst vereinfacht (z. B. *„Quelle dicht unter der Oberfläche“* statt geophysikalischer Fachausdrücke wie flache Hypozentren oder P-Wellen-Tiefenphasen). Die Simulationen sowie die historischen und fiktionalisierten Quiz-Fälle dienen als anschauliches Modell und bilden keine realen Rohdaten-Analysen ab.
