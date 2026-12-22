@@ -53,6 +53,19 @@ display: none; position: absolute; top: 16px; right: 16px;
 background: rgba(10, 15, 30, 0.75); border: 1px solid rgba(255,255,255,0.25);
 color: #fff; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; z-index: 20;
 }
+#station-label {
+display: none; position: absolute; transform: translate(-50%, -135%);
+background: rgba(10, 15, 30, 0.94); color: #fff;
+border: 1px solid rgba(255,255,255,0.45); border-radius: 6px;
+padding: 5px 10px; font-size: 13px; font-weight: 600;
+white-space: nowrap; pointer-events: none; z-index: 15;
+box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+}
+#station-label::after {
+content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+border-width: 6px 6px 0 6px; border-style: solid;
+border-color: rgba(10, 15, 30, 0.94) transparent transparent transparent;
+}
 #info-panel {
 display: none; position: absolute; top: 126px; right: 16px;
 background: rgba(10, 15, 30, 0.94); border: 1px solid rgba(255,255,255,0.28);
@@ -139,6 +152,7 @@ padding: 7px 9px; border-radius: 5px; background: rgba(255,255,255,0.04); min-he
 </head>
 <body>
 <div id="globeViz"></div>
+<div id="station-label"></div>
 <button id="hud-restore" onclick="toggleHUD()">👁️ UI (H)</button>
 <div id="regions" class="hud-element">
 <button class="region-btn" data-reg="eu" onclick="flyToRegion(50, 15, 1.8)">Europa</button>
@@ -420,16 +434,52 @@ maxRadius: 6, speed: 2.8, repeat: 700
 }
 world.ringsData(rings);
 }
+function updateStationOverlayPosition() {
+const labelEl = document.getElementById("station-label");
+if (!labelEl) return;
+if (!selectedStation || !hudVisible) {
+labelEl.style.display = "none";
+return;
+}
+const alt = 0.085;
+const coords = world.getCoords(selectedStation.lat, selectedStation.lng, alt);
+if (!coords) {
+labelEl.style.display = "none";
+return;
+}
+const camera = world.camera();
+const vec = coords.clone().project(camera);
+const toGlobe = coords.clone().sub(camera.position);
+const toCamera = camera.position.clone().normalize();
+const surfaceNormal = coords.clone().normalize();
+const facingCamera = surfaceNormal.dot(toCamera) > -0.15;
+if (!facingCamera || vec.z > 1) {
+labelEl.style.display = "none";
+return;
+}
+const width = window.innerWidth;
+const height = window.innerHeight;
+const x = (vec.x * 0.5 + 0.5) * width;
+const y = (-vec.y * 0.5 + 0.5) * height;
+const col = colors[selectedStation.type] || "#ffffff";
+labelEl.textContent = `${selectedStation.code} · ${selectedStation.name}`;
+labelEl.style.borderColor = col;
+labelEl.style.left = `${x}px`;
+labelEl.style.top = `${y}px`;
+labelEl.style.display = "block";
+}
 function refreshSelectionVisuals() {
 updateGlobe();
-world.labelsData(selectedStation ? [{ ...selectedStation }] : []);
+world.labelsData([]);
 syncRings();
+updateStationOverlayPosition();
 }
 function clearSelectedStation() {
 selectedStation = null;
 document.getElementById("info-panel").style.display = "none";
 world.labelsData([]);
 syncRings();
+updateStationOverlayPosition();
 updateGlobe();
 }
 function initStationCounts() {
@@ -437,9 +487,11 @@ allTypes.forEach(t => { const el = document.getElementById("c-" + t); if (el) el
 }
 async function loadStations() {
 try {
-const res = await fetch("./stations.json");
+const res = await fetch("./stations.json", { cache: "no-store" });
 if (!res.ok) throw new Error("HTTP " + res.status);
-const data = await res.json();
+const buf = await res.arrayBuffer();
+const text = new TextDecoder("utf-8").decode(buf);
+const data = JSON.parse(text);
 if (!Array.isArray(data) || !data.length) throw new Error("Empty");
 stations = data; usingFallback = false;
 } catch (err) {
@@ -493,10 +545,8 @@ const world = Globe()(document.getElementById("globeViz"))
 .pointRadius(d => d._selected ? 0.72 : 0.34)
 .pointLabel(d => `<div style="background:rgba(0,0,0,0.92);padding:6px 9px;border-radius:4px;border:1px solid ${colors[d.type]||"#fff"};"><b>${escapeHtml(d.code)}</b> – ${escapeHtml(d.name)}<br/>${escapeHtml(tDict().types[d.type]||d.type)}</div>`)
 .onPointClick(s => { if (!hudVisible) toggleHUD(); openInfoPanel(s); })
-.labelLat("lat").labelLng("lng")
-.labelText(d => `${d.code} · ${d.name}`)
-.labelSize(1.25).labelDotRadius(0.45).labelAltitude(0.11)
-.labelColor(d => colors[d.type] || "#ffffff")
+.labelsData([])
+.labelFontFace("Arial, sans-serif")
 .ringColor(d => t => `rgba(${d.rgb}, ${1 - t})`)
 .ringMaxRadius(d => d.maxRadius || 10)
 .ringPropagationSpeed(d => d.speed || 3)
@@ -504,10 +554,15 @@ const world = Globe()(document.getElementById("globeViz"))
 .arcColor("color").arcDashLength(0.45).arcDashGap(0.2).arcDashAnimateTime(1400).arcStroke(0.65);
 world.controls().autoRotate = true; world.controls().autoRotateSpeed = 0.4;
 world.controls().addEventListener("start", () => { world.controls().autoRotate = false; });
+(function animateOverlayLoop() {
+updateStationOverlayPosition();
+requestAnimationFrame(animateOverlayLoop);
+})();
 function syncOverlaysWithHUD() {
 document.getElementById("info-panel").style.display = hudVisible && selectedStation ? "block" : "none";
 document.getElementById("sim-box").style.display = hudVisible && (simRunning || simEpicenter) ? "block" : "none";
 document.getElementById("tour-box").style.display = hudVisible && tourTimers.length ? "block" : "none";
+updateStationOverlayPosition();
 }
 function toggleHUD() {
 hudVisible = !hudVisible;
